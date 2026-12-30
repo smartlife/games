@@ -36,6 +36,35 @@ jobs:
           mkdir site
           gh api "repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}"             | tar -xz --strip-components=1 --exclude='.github' -C site
           test -f site/fox/index.html
+      - name: Insert optional Google tag for Fox
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: |
+          python3 - <<'PYTHON'
+          import os
+          import re
+          from pathlib import Path
+
+          measurement_id = os.environ.get("GA_MEASUREMENT_ID", "").strip()
+          tag = ""
+          if measurement_id:
+              if not re.fullmatch(r"G-[A-Z0-9]+", measurement_id):
+                  raise SystemExit("GA_MEASUREMENT_ID must be a GA4 measurement ID (G-...).")
+              tag = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={measurement_id}"></script>
+          <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {{ dataLayer.push(arguments); }}
+            gtag('js', new Date());
+            gtag('config', '{measurement_id}');
+          </script>"""
+
+          page = Path("site/fox/index.html")
+          html = page.read_text(encoding="utf-8")
+          marker = "<!-- GOOGLE_ANALYTICS -->"
+          if html.count(marker) != 1:
+              raise SystemExit("Fox must contain exactly one Google Analytics placeholder.")
+          page.write_text(html.replace(marker, tag), encoding="utf-8")
+          PYTHON
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
