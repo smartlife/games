@@ -1,4 +1,4 @@
-import { createPoseTrace } from '../../engine/poseTrace.js';
+import { createPoseTrace } from '../engine/poseTrace.js';
 
 // Preserve the Fox viewer format when exporting shared pose traces.
 export function createTrace() {

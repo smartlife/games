@@ -1,8 +1,8 @@
 import { createTrace } from './debug.js';
 import { drawFoxGuide } from './guide.js';
 import { readFox } from './torso.js';
-import { CONTROL_POINTS } from '../../engine/upperBody.js';
-import { setupCamera } from '../../engine/upperBodyCamera.js';
+import { CONTROL_POINTS } from '../engine/upperBody.js';
+import { setupCamera } from '../engine/upperBodyCamera.js';
 import { lanes, freePaw, completeHands, gazeTarget, mapHands, missFallTime, newRound, selectElbowLane, selectLane, stepRound, updateGrip } from './game.js';
 import { newPresentation, updatePresentation } from './presentation.js';
 import { drawBoard } from './render.js';

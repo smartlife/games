@@ -1,4 +1,4 @@
-import { readBody, CONTROL_POINTS } from '../../engine/upperBody.js';
+import { readBody, CONTROL_POINTS } from '../engine/upperBody.js';
 
 // Detector coordinates can extend outside the camera. The CSS preview crop
 // does not limit the usable camera area in Fox.
