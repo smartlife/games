@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#37736a">
+  <title>Boat · The Lily Pond</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <video id="camera" autoplay muted playsinline></video>
+  <label class="level-picker">
+    <select id="level" aria-label="Pond level">
+      <option value="0">1 · Oval Pond · 0:30</option>
+      <option value="1">2 · Duckweed Lane · 1:30</option>
+      <option value="2">3 · Lily Pond · 3:00</option>
+      <option value="3">4 · Great Pond · 4:00</option>
+    </select>
+  </label>
+  <audio id="soundtrack" src="./audio/splashes-on-water.m4a" preload="auto" loop></audio>
+  <a class="back" href="../../" aria-label="All games">←</a>
+  <button id="debug" type="button" aria-controls="camera-controls" aria-expanded="false" aria-label="Debug"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 10l9 9 9-9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <section class="camera-controls" id="camera-controls" aria-label="Debug" hidden>
+    <button id="download" type="button">Download JSON</button>
+    <output id="trace-stats">0 frames</output>
+    <label class="pose-model">
+      <span>Model</span>
+      <select id="pose-model" disabled aria-describedby="model-status">
+        <option value="SINGLEPOSE_THUNDER" selected>Thunder</option>
+        <option value="SINGLEPOSE_LIGHTNING">Lightning</option>
+      </select>
+    </label>
+    <div class="camera-state" id="camera-state"><i></i><span>Camera starting</span></div>
+    <p id="model-status" role="status"></p>
+  </section>
+  <button id="enable-music" type="button" hidden aria-label="Enable music">♫</button>
+  <main class="layout">
+    <canvas id="guide" hidden role="img" aria-label="Raise both hands together, then lower them together to start"></canvas>
+    <aside hidden id="stats" class="stats" aria-label="Round">
+      <output id="score" aria-label="Score">0</output>
+      <ol hidden id="series-scores" aria-label="Points by level"></ol>
+      <output id="timer" aria-label="Time left" role="timer">1:30</output>
+    </aside>
+    <section class="pond" aria-label="The lily pond">
+      <canvas id="pond" width="760" height="720" aria-label="Top-down rowing game"></canvas>
+      <div class="message" id="message" aria-live="polite">
+        <strong id="stage-title">Starting camera…</strong>
+        <span id="stage-copy"></span>
+        <button type="button" id="retry" hidden>Retry camera</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

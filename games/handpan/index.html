@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111b1d">
+  <title>Handpan</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main aria-label="Handpan">
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="stage" aria-label="Handpan playfield"></canvas>
+    <header><h1>Handpan</h1><output id="score"></output></header>
+    <p id="status" role="status"></p>
+    <button id="retry" hidden>Retry camera</button>
+    <button id="debug" aria-expanded="false" aria-controls="settings">Debug</button>
+    <section id="settings" hidden>
+      <label>Tilt <input type="range" id="tilt" min="0" max="36" value="19"></label>
+      <label>Rotation <input type="range" id="yaw" min="-180" max="180" value="0"></label>
+      <output id="stats"></output>
+      <button id="download">Download JSON · 60 s</button>
+      <a href="./viewer/" target="_blank" rel="noopener">Track viewer</a>
+      <button id="audio">Enable audio</button>
+      <p id="audio-status" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+* { box-sizing: border-box; }
+/* One small control below the minimap; diagnostics only cover the game when opened. */
+.debug-tools-toggle {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  z-index: 10000;
+  padding: 6px 10px;
+  border: 1px solid #76947b;
+  border-radius: 8px;
+  background: #14251dee;
+  color: #d7e7cd;
+  font: 600 11px system-ui, sans-serif;
+  cursor: pointer;
+}
+.debug-tools-toggle--recording { color: #ffb4ae; border-color: #e48178; }
+.debug-tools {
+  position: fixed;
+  left: 8px;
+  bottom: 46px;
+  z-index: 10000;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 62px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #76947b;
+  border-radius: 12px;
+  background: #101c17f5;
+  box-shadow: 0 8px 32px #0008;
+  color: #e4efdf;
+  font: 12px/1.5 system-ui, sans-serif;
+}
+.debug-tools[hidden] { display: none; }
+.debug-tools__header, .debug-tools__controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.debug-tools__header { justify-content: space-between; }
+.debug-tools__header strong { font-size: 15px; }
+.debug-tools select, .debug-tools button {
+  padding: 6px 10px; border: 1px solid #708a74; border-radius: 6px;
+  background: #253c2b; color: #e4efdf; cursor: pointer; font: inherit;
+}
+.debug-tools button:disabled { opacity: .45; cursor: default; }
+.debug-tools__readout { padding: 10px; border-radius: 6px; background: #0004; white-space: pre-wrap; font: 12px/1.65 monospace; }
+.debug-tools__link { display: inline-block; margin-bottom: 12px; color: #bef2a6; }
+.debug-tools__status { display: block; margin-top: 9px; overflow-wrap: anywhere; }
+.debug-tools-toggle:focus-visible, .debug-tools select:focus-visible, .debug-tools button:focus-visible, .debug-tools a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 30% 20%, rgba(99, 131, 255, 0.12), transparent 40%),
+    radial-gradient(circle at 80% 60%, rgba(74, 226, 255, 0.1), transparent 45%),
+    #0b1021;
+  color: #f4f7fb;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+}
+
+.camera-setup {
+  position: relative;
+  height: 100vh;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(33, 45, 79, 0.9), rgba(18, 25, 46, 0.95));
+  border: 0;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* All camera screens fit the full source into the same screen-sized viewport. */
+.camera-setup__layout {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.camera-setup__media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #060912;
+  overflow: hidden;
+  border: 0;
+}
+
+.camera-setup__status {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: clamp(20px, 5vw, 64px);
+  text-align: center;
+  color: #f0f8ff;
+  background: rgba(4, 10, 20, 0.55);
+}
+.camera-setup__status strong { font-size: clamp(28px, 5vw, 60px); line-height: 1.1; }
+.camera-setup__status span:not(.camera-setup__activity) { max-width: 580px; font-size: clamp(15px, 2vw, 21px); }
+.camera-setup__activity { width: 40px; height: 40px; border: 4px solid #ffffff30; border-top-color: #77ffcc; border-radius: 50%; animation: setup-loading 1s linear infinite; }
+@keyframes setup-loading { to { transform: rotate(360deg); } }
+.camera-setup__status--error { color: #ffb3c1; }
+.camera-setup__status--error .camera-setup__activity { display: none; }
+.camera-setup__status--hidden { display: none; }
+@media (prefers-reduced-motion: reduce) { .camera-setup__activity { animation: none; } }
+
+.camera-setup__video,
+.camera-setup__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.camera-setup__overlay {
+  pointer-events: none;
+  right: 0;
+}
+
+.pose-overlay__video--mirrored {
+  transform: scaleX(-1);
+  transform-origin: center;
+}
+
+/* Enlarged gameplay badge stays in the left third, clear of the player. */
+.level-complete__title {
+  --result-corner-top: max(56px, 14vh);
+  position: absolute;
+  z-index: 3;
+  top: var(--result-corner-top);
+  left: 12px;
+  width: min(280px, calc(32% - 12px));
+  max-height: calc(100% - var(--result-corner-top) - 12px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.5vh, 16px);
+  padding: clamp(8px, 1.5vw, 22px);
+  border-radius: 16px;
+  border: 1.5px solid rgba(219, 242, 203, 0.65);
+  background: rgba(11, 24, 19, 0.92);
+  color: #d5e4cf;
+  text-align: center;
+  font-family: ui-monospace, monospace;
+  transform-origin: center;
+  animation: result-arrival 4.2s both;
+}
+/* Fly in for 252 ms, hold for 1008 ms, then return over 2940 ms. */
+@keyframes result-arrival {
+  0% { top: var(--result-corner-top); left: 12px; transform: translate(0, 0) scale(1); }
+  6%, 30% { top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1.65); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  100% { top: var(--result-corner-top); left: 12px; transform: translate(0, 0) scale(1); }
+}
+.level-complete__score { font-size: clamp(14px, 3vw, 34px); font-weight: 700; color: #f5ffe9; }
+.level-complete__time {
+  font-size: clamp(14px, 3.5vw, 40px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.level-complete__heading { font-size: clamp(11px, 1.8vw, 20px); }
+.level-complete__title .replay-button {
+  position: static;
+  max-width: 100%;
+  padding: 8px;
+  font-size: clamp(10px, 1.4vw, 16px);
+  animation: result-continue 1.26s step-end both;
+}
+@keyframes result-continue {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-complete__title {
+    animation-name: result-arrival-reduced;
+    animation-timing-function: step-end;
+  }
+}
+@keyframes result-arrival-reduced {
+  0% { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  30%, 100% { top: var(--result-corner-top); left: 12px; transform: none; }
+}
+
+.game-screen {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #0b1021;
+}
+
+.game-screen__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.game-screen__pose-feed {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.game-screen__camera-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 2;
+}
+
+.game-screen__camera-overlay--visible {
+  display: flex;
+}
+
+.game-screen__camera-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+  transform-origin: center;
+  opacity: 0.7;
+  filter: saturate(1.1) brightness(0.9);
+}
+
+.game-screen__camera-notice {
+  position: relative;
+  z-index: 1;
+  padding: 16px 20px;
+  background: rgba(11, 16, 33, 0.85);
+  border: 1px solid rgba(123, 215, 255, 0.55);
+  border-radius: 12px;
+  font-weight: 700;
+  color: #f4f7fb;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Loading messages share this container; empty tracking feedback has no badge. */
+.game-screen__camera-notice:empty {
+  display: none;
+}
+
+.replay-button {
+  position: relative;
+  z-index: 1;
+  border: 1px solid #a5e85e;
+  border-radius: 12px;
+  padding: 14px 28px;
+  font: 600 18px Inter, sans-serif;
+  color: #15351c;
+  background: #b8ef72;
+  cursor: pointer;
+}
+.replay-button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.app-error { padding: 24px; color: #ffd0d0; }
+@media (orientation: portrait) {
+  #app { height: 75vw; position: absolute; top: 50%; transform: translateY(-50%); }
+  .camera-setup, .game-screen, .level-complete { height: 100%; }
+  .camera-setup { padding: 0; }
+  .camera-setup__layout { width: 100%; height: 100%; aspect-ratio: auto; }
+}
+
+/* HUD geometry follows the available screen, independently of the camera aspect ratio. */
+.control-instrument {
+  z-index: 2;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Contained camera feedback shares the mirrored video's exact viewport. */
+.game-screen__camera-points {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}

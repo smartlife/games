@@ -3,11 +3,11 @@ const SIDES = ['left', 'right'];
 export const CONTROL_POINTS = SIDES.flatMap(side => ['shoulder', 'wrist'].map(part => side + '_' + part));
 const SIDE_SHOULDERS = SIDES.map(side => side + '_shoulder');
 // Express wrist height relative to the shoulders so the trigger scales with camera distance.
-export function readBody(pose, fallbackReference) {
+export function readBody(pose, fallbackReference, confidence = CONFIDENCE) {
   const points = new Map(pose?.keypoints?.map(point => [point.name, point]));
   const get = name => {
     const point = points.get(name);
-    return point?.score >= CONFIDENCE ? point : null;
+    return point?.score >= confidence ? point : null;
   };
   const shoulders = SIDES.map(side => get(side + '_shoulder'));
   const wrists = SIDES.map(side => get(side + '_wrist'));

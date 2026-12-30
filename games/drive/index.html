@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Horizon Drive · CV Games</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <video id="feed" muted playsinline></video>
+  <canvas id="overlay"></canvas>
+  <header hidden>
+    <h1><span>Horizon</span> <em>Drive</em></h1>
+    <div id="route">Coastal sprint</div>
+  </header>
+  <div id="notice" hidden role="status">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg>
+    <span id="message">Starting camera…</span>
+    <button id="retry" hidden>Retry camera</button>
+  </div>
+  <section id="hud" hidden>
+    <div class="split"><b id="place"></b><span id="clock"></span></div>
+    <span id="muted" hidden>Sound off · Debug → Enable audio</span>
+  </section>
+  <div id="count" hidden></div>
+  <section id="panel" hidden>
+    <label>MoveNet <select id="model"><option value="thunder">Thunder</option><option value="lightning">Lightning</option></select></label>
+    <output id="stats"></output>
+    <button id="audio">Enable audio</button>
+    <button id="download">Download JSON · 60 s</button>
+  </section>
+  <button id="debug" aria-controls="panel" aria-expanded="false">Debug</button>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

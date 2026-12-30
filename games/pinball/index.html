@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141226">
+  <title>Pinball | CV Games</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <video id="preview" autoplay muted playsinline aria-hidden="true"></video>
+  <main>
+    <section id="cabinet" aria-label="Pinball table" hidden>
+      <div class="scoreboard" id="scoreboard" hidden>
+        <div class="score-display"><span id="score-label">Score</span><output id="score" aria-labelledby="score-label">000000</output></div>
+        <div>Balls <output id="balls">3</output></div>
+      </div>
+      <canvas id="table" width="800" height="1240" role="img" aria-label="Pinball table with three bumpers and two flippers"></canvas>
+    </section>
+    <canvas id="framing" aria-hidden="true" hidden></canvas>
+    <div id="recovery" role="status" aria-label="Tracking ready shortly" hidden>
+      <span>Hold steady</span>
+      <div id="recovery-track" aria-hidden="true"><div id="recovery-fill"></div></div>
+    </div>
+    <a href="./editor/" id="draft-badge" hidden>Draft · Back to editor</a>
+    <section id="start-panel" aria-labelledby="start-title" hidden>
+      <h1 id="start-title">Pinball</h1>
+      <canvas id="serve-overlay" aria-hidden="true"></canvas>
+    </section>
+    <button type="button" id="debug" aria-expanded="false" aria-controls="debug-panel">Debug</button>
+    <section id="debug-panel" aria-labelledby="debug-title" hidden>
+      <h2 id="debug-title">Debug</h2>
+      <label id="model-menu" for="model-select">
+        <span>Tracking model</span>
+        <select id="model-select">
+          <option value="lightning">MoveNet Lightning</option>
+          <option value="thunder" selected>MoveNet Thunder</option>
+        </select>
+      </label>
+      <h3>Tracking statistics</h3>
+      <p id="tracking-count"></p>
+      <div id="debug-status" role="status"></div>
+      <textarea id="debug-text" aria-label="Tracking log JSON" readonly spellcheck="false"></textarea>
+      <div class="debug-actions"><button type="button" id="debug-copy">Copy JSON</button><button type="button" id="debug-download">Download JSON</button></div>
+    </section>
+    <div id="result" role="status" hidden>
+      <span id="final-label">Final score</span>
+      <output id="final-score" aria-labelledby="final-label"></output>
+    </div>
+    <div id="loading" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="loading-message">Starting camera…</span>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <button id="sound" aria-pressed="false">Sound off</button>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "Sapphire Strait",
+  "dusk": true,
+  "shoulder": 1.5,
+  "points": [
+    [0,9,0,16],[0,9,155,16],[-39,12,275,14],[-144,19,363,12],
+    [-235,29,406,11],[-274,39,490,11],[-230,46,569,10],
+    [-100,47,626,11],[-54,42,702,12],[-92,33,780,13],
+    [-225,17,917,15],[-264,11,1020,16],[-264,11,1320,16],
+    [-218,15,1434,13],[-89,25,1510,12],[21,34,1572,11],
+    [55,37,1666,10],[-8,30,1748,12],[-145,19,1831,13],
+    [-192,11,1936,15],[-151,9,2060,15],[-32,9,2250,16],
+    [46,13,2380,14],[38,22,2474,11],[-69,27,2556,11],
+    [-171,23,2597,12],[-211,16,2681,13],[-164,10,2791,14],
+    [-70,7,2885,15],[12,7,3050,16]
+  ],
+  "objects": [
+    {"kind":"pine","from":5,"to":920,"spacing":12,"side":1,"offset":3},
+    {"kind":"villa","from":15,"to":225,"spacing":24,"side":1,"offset":13},
+    {"kind":"palm","from":0,"to":235,"spacing":19,"side":-1,"offset":2},
+    {"kind":"rock","from":240,"to":946,"spacing":15,"side":1,"offset":13},
+    {"kind":"pine","from":330,"to":815,"spacing":13,"side":-1,"offset":2},
+    {"kind":"lighthouse","from":1060,"side":-1,"offset":24},
+    {"kind":"palm","from":970,"to":1250,"spacing":19,"side":1,"offset":2},
+    {"kind":"bridge","from":1290,"to":1570,"spacing":56,"side":1,"offset":1},
+    {"kind":"yacht","from":1400,"side":1,"offset":47},
+    {"kind":"yacht","from":1510,"side":-1,"offset":65},
+    {"kind":"pine","from":1630,"to":2410,"spacing":12,"side":1,"offset":3},
+    {"kind":"rock","from":1690,"to":2340,"spacing":16,"side":1,"offset":13},
+    {"kind":"villa","from":2350,"to":2530,"spacing":22,"side":1,"offset":12},
+    {"kind":"bridge","from":2560,"to":2770,"spacing":42,"side":1,"offset":1},
+    {"kind":"yacht","from":2640,"side":-1,"offset":55},
+    {"kind":"pine","from":2820,"to":3450,"spacing":10,"side":1,"offset":3},
+    {"kind":"rock","from":2870,"to":3290,"spacing":14,"side":1,"offset":13},
+    {"kind":"palm","from":3450,"to":3900,"spacing":14,"side":-1,"offset":2},
+    {"kind":"villa","from":3450,"to":3900,"spacing":20,"side":1,"offset":12},
+    {"kind":"lighthouse","from":3750,"side":-1,"offset":28}
+  ]
+}

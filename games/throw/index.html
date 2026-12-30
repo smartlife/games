@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Throw Fight — Rookie and Troll</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#24434b;background:#dbe9e7}
+    #environment{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+    #scene{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:2;pointer-events:none}
+    #loadingScreen{position:fixed;inset:0;z-index:7;display:grid;place-content:center;gap:16px;padding:32px;text-align:center;text-shadow:0 2px 8px #fff5dc,0 0 24px #fff5dc}
+    #loadingScreen h1{margin:0;font-size:clamp(48px,10vw,96px);font-weight:800;letter-spacing:-.04em}
+    #loadingDetail{margin:0;max-width:38em;font-size:14px;color:#55747b}
+    body[data-loading="true"] #scene,body[data-loading="true"] #campaignStatus,body[data-loading="true"] #cameraRecovery,body[data-loading="true"] #screenTransition{visibility:hidden}
+    body[data-loading="true"] #videoToggle{z-index:9}
+    body[data-loading="true"] #videoPanel{z-index:9}
+    aside{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:1;width:min(380px,calc(100% - 24px));max-height:calc(100dvh - 82px);overflow:auto;padding:16px;border:1px solid #fff;border-radius:16px;background:rgba(252,254,253,.94);box-shadow:0 8px 32px #3e646638}
+    #videoToggle{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:6;box-shadow:0 3px 16px #24434b25}
+    #enableMusic{position:fixed;left:14px;bottom:14px;z-index:6}
+    #cameraRecovery.visible~#videoPanel{z-index:5}
+    .camera-recovery{position:fixed;inset:0;z-index:4;background:#203b38;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s;pointer-events:none;color:#fff5dc}
+    .camera-recovery.visible{opacity:1;visibility:visible;transition:opacity .3s ease,visibility 0s}
+    .camera-recovery canvas{position:absolute;inset:0;width:100%;height:100%}
+    .camera-recovery::after{content:'';position:absolute;inset:0;background:linear-gradient(#19373199,transparent 35%,transparent 65%,#193731cc)}
+    .framing-guide{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(99%,1200px);height:94%;z-index:1;filter:drop-shadow(0 3px 12px #183c3b66)}
+    .guide-body{fill:#e5ebce33;stroke:#fff1c7;stroke-width:5;stroke-linejoin:round}
+    .guide-detail{fill:none;stroke:#fff1c7;stroke-width:4;opacity:.65;stroke-linecap:round}
+    .guide-region{fill:none;stroke:#ffbd59;stroke-width:18;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s ease;filter:drop-shadow(0 0 7px #e6a13d)}
+    .guide-region.missing{opacity:.95}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #dca951;outline-offset:3px}
+
+    body[data-market] #campaignTitle{color:#fff3cb;background:#37163bee;border:2px solid #efba68;border-radius:15px;padding:3px 12px;box-shadow:0 2px 7px #260d35aa}
+    body[data-market] #wallet{background:#fff3d9f5!important;color:#46234a}
+    body[data-halloween] #campaignTitle,body[data-halloween] #turnStatus{color:#fff0c4;text-shadow:0 2px 4px #170a32,0 0 10px #170a32}
+    #turnStatus{position:fixed;top:99px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;font-size:14px;font-weight:750;color:#244339;text-shadow:0 1px 3px #fff}
+    .game-card{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;width:min(320px,calc(100% - 32px));padding:26px;border:1px solid #fff;border-radius:22px;background:#f6faf4ee;box-shadow:0 15px 60px #345b4e30;text-align:center;pointer-events:none}
+    .game-card h1{font-size:30px;margin:0 0 10px;color:#24434b}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+    [hidden]{display:none!important}
+    select{padding:7px;border:1px solid #9bbcb8;border-radius:7px}
+    h2{margin:0 0 10px;font-size:16px}
+    p{font-size:12px;line-height:1.45;color:#55747b}
+    .camera{position:relative;width:100%;aspect-ratio:4/3;background:#253d43;overflow:hidden;border-radius:10px}
+    .camera video,.camera canvas{position:absolute;width:100%;height:100%;object-fit:contain;inset:0;transform:scaleX(-1)}
+    #cameraHint{position:absolute;inset:0;display:grid;place-items:center;color:#eff;pointer-events:none;font-size:13px;text-align:center;padding:20px}
+    #cameraHint.hidden{display:none}
+    .buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    button{border:0;border-radius:9px;background:#367c81;color:white;font-weight:700;font-size:12px;padding:10px;cursor:pointer}
+    button.secondary{background:#d8e8e5;color:#24434b}
+    button:disabled{opacity:.5;cursor:default}
+    label{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0}
+    input{accent-color:#3c8588}
+    #status{font-size:12px;font-weight:600;margin:12px 0 4px;line-height:1.5}
+    #details{font-variant-numeric:tabular-nums;font-size:11px;white-space:pre-line;color:#56747b}
+    #debug{margin-top:12px}
+    #stagePicker{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+    #debugStage{flex:1 1 185px;min-width:0;padding:8px;border-radius:8px;border:1px solid #86aaa8;background:white;color:#24434b;font-size:14px}
+    #stagePicker button{font-size:14px}
+    @media(max-width:670px){aside{width:min(360px,calc(100% - 24px))}#videoToggle{font-size:11px;padding:10px 8px}.game-card{padding:22px}}
+
+
+  </style>
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+  </script>
+</head>
+<body data-loading="true">
+  <section id="loadingScreen" role="status" aria-live="polite" aria-label="Game loading">
+    <h1 id="loadingTitle">Loading</h1>
+    <p id="loadingDetail">Loading game libraries…</p>
+  </section>
+  <img id="environment" src="./assets/backgrounds/town-start.webp" alt="A sunlit medieval town street">
+  <canvas id="scene"></canvas>
+  <button id="videoToggle" aria-expanded="false" aria-controls="videoPanel">Camera ▾</button>
+  <section id="cameraRecovery" class="camera-recovery" aria-hidden="true" aria-label="Camera framing guide">
+    <canvas aria-hidden="true"></canvas>
+    <svg class="framing-guide" viewBox="40 0 880 720" aria-hidden="true">
+      <g class="guide-body">
+        <path d="M445 204 L445 220 L367 229 Q344 232 315 250 L209 293 L74 333 Q57 341 65 359 Q73 376 92 370 L225 336 L344 295 L362 390 L349 690 Q480 714 611 690 L598 390 L616 295 L735 336 L868 370 Q887 376 895 359 Q903 341 886 333 L751 293 L645 250 Q616 232 593 229 L515 220 L515 204 C541 180 553 144 543 106 C538 78 514 58 480 58 C446 58 422 78 417 106 C407 144 419 180 445 204 Z"/>
+      </g>
+      <g class="guide-detail">
+        <path d="M353 659 Q480 680 607 659"/>
+        <path d="M329 249 L346 292 M222 292 L235 330 M631 249 L614 292 M738 292 L725 330"/>
+        <path d="M462 662 L462 685 L498 685 L498 662 Z"/>
+      </g>
+      <path class="guide-region" data-point="11" d="M438 218 L370 235 L340 251"/>
+      <path class="guide-region" data-point="12" d="M522 218 L590 235 L620 251"/>
+      <path class="guide-region" data-point="13" d="M330 266 L221 313"/>
+      <path class="guide-region" data-point="14" d="M630 266 L739 313"/>
+      <path class="guide-region" data-point="15" d="M221 313 L81 352"/>
+      <path class="guide-region" data-point="16" d="M739 313 L879 352"/>
+    </svg>
+    <div class="sr-only" role="status" data-missing-description></div>
+  </section>
+  <button id="enableMusic" hidden>Enable music</button>
+  <div id="turnStatus" role="status" hidden></div>
+  <section id="resultPanel" class="game-card" hidden aria-label="Game result">
+    <h1 id="resultTitle"></h1><p id="musicReward" hidden></p><p>Returning to the start screen in <span id="returnCountdown">5</span> seconds.</p>
+  </section>
+  <div id="combatStatus" class="sr-only" role="status" aria-live="polite">Troll health: 100</div>
+  <aside id="videoPanel" hidden aria-label="Camera and controls">
+    <h2>Camera</h2><p id="handHint"> Hold your throwing hand over a choice until the ring fills, then sweep inward. Choose Play for Turns, Hard for harder turns, or the lightning Play button for Speed. In Turns, accuracy improves with the campaign level. In Hard and Speed, it improves with the active warrior’s level. In Turns and Hard, the troll replies after each surviving hit or miss. In Speed, both fighters throw independently and the gesture contributes 80% of your launch velocity. Both fighters start with 100 HP. Stones deal 50/30/10 and mud deals 30/20/10 damage to the head/body/legs. Keep your shoulders and wrist visible.</p><div id="throwStatus" role="status">Waiting for a rock</div><div id="throwCount">Throws: 0</div>
+    <div class="camera"><video id="video" autoplay muted playsinline></video><canvas id="overlay"></canvas><div id="cameraHint">Starting camera…</div></div>
+    <div class="buttons"><button id="start" disabled>Start camera</button><button id="stop" class="secondary" disabled>Stop camera</button></div>
+    <div id="status" role="status">Loading 3D character...</div>
+    <button id="debug" class="secondary" aria-expanded="false" aria-controls="debugPanel">Debug</button>
+    <section id="debugPanel" hidden aria-label="Debug settings">
+      <h2>Debug</h2>
+      <label for="debugStage">Jump to level</label>
+      <div id="stagePicker">
+        <select id="debugStage"></select>
+        <button id="debugStart" type="button" disabled>Start level</button>
+      </div>
+      <p>Starts the fight immediately with your current army and mode. Skips the shop.</p>
+      <label>Pose model <select id="poseModel"><option value="heavy" selected>Heavy</option><option value="full">Full</option><option value="lite">Lite</option></select></label>
+      <p>Changing the model restarts camera tracking. Heavy is the default.</p>
+      <button id="downloadTrace" class="secondary">Download JSON · 60 s</button>
+      <button id="record" class="secondary" aria-pressed="false">Record pose track</button>
+      <p>Click again to stop and download JSON. Up to 1,800 frames; no video or audio.</p>
+    <label><input type="checkbox" id="depth" checked> Use neural depth as a sign hint (when available)</label>
+    <label><input type="checkbox" id="showOverlay" checked> Draw detected skeleton</label>
+    <p>Only estimated X/Y coordinates control projected bone motion. Human depth uses average adult proportions; the resulting pose is transferred to the GLB lengths. When human proportions exceed them, a forward-curl prior preserves 2D directions. Arms stay in front of the torso and outside the body/head safety volumes. Joint limits take priority over matching noisy input. MediaPipe world Z, when enabled, is a weak depth hint and cannot override this anatomical constraint.</p>
+    <div id="details"></div>
+    </section>
+    <p><strong>Limitations:</strong> Frontal camera, approximate orthographic perspective, uncertain depth when limbs overlap. Tracking loss holds the last pose briefly, then gently returns to rest. No video is uploaded by this demo; the external model and library load over the internet.</p>
+  </aside>
+  <script>
+    // This loader is visible before module imports; never invent network percentages.
+    window.setLoadingStage=function(detail,title='Loading'){
+      window.loadingFailed=title!=='Loading';
+      document.body.dataset.loading='true';
+      document.getElementById('loadingScreen').hidden=false;
+      document.getElementById('loadingTitle').textContent=title;
+      document.getElementById('loadingDetail').textContent=detail;
+    };
+    window.finishLoading=function(){
+      document.body.dataset.loading='false';document.getElementById('loadingScreen').hidden=true;
+    };
+    // Keep diagnostics usable even if an imported game module cannot start.
+    window.setCameraPanelOpen=function(open){
+      document.getElementById('videoPanel').hidden=!open;
+      const button=document.getElementById('videoToggle');button.setAttribute('aria-expanded',String(open));button.textContent=open?'Camera ▴':'Camera ▾';
+    };
+    document.getElementById('videoToggle').addEventListener('click',()=>window.setCameraPanelOpen(document.getElementById('videoPanel').hidden));
+    window.addEventListener('keydown',e=>{if(e.key==='Escape'){window.setCameraPanelOpen(false);document.getElementById('videoToggle').focus();}});
+    window.showGameError=function(message){window.setLoadingStage(message,'Unable to load');document.getElementById('status').textContent='Game startup error: '+message;window.setCameraPanelOpen(true);};
+    window.addEventListener('error',e=>window.showGameError(e.message||'A game library could not be loaded. Reload to retry.'));
+    window.addEventListener('unhandledrejection',e=>window.showGameError(e.reason?.message??String(e.reason)));
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import {createPoseTrace} from '../../engine/poseTrace.js';
+    import {addEliteTrolls} from './src/elite-trolls.mjs';
+    import {PoseRecorder} from './src/pose-recorder.mjs';
+    import {ShieldVisuals} from './src/shield-visuals.mjs';
+    import {TurnGame,GAME_CONFIG} from './src/turn-game.mjs?v=20261107-hands2';
+    import {COIN_URL,drawCrystal} from './src/menu-art.mjs';
+    import {SelectionDisplay,EquipmentBanner} from './src/selection-display.mjs';
+    import {SceneUI,containSize,trimSprite} from './src/scene-ui.mjs';
+    import {ScreenWakeLock} from './src/screen-wake-lock.mjs';
+    import {ScreenTransition,imagePreloader,presentDecodedImage} from './src/screen-transition.mjs';
+    import {addPumpkinWarden,createBone,createOrb,createTrap} from './src/halloween.mjs';
+    import {ARENA,BACKGROUNDS,battleFrame,battlePlacement} from './src/medieval-backgrounds.mjs';
+    import {CameraRecoveryView,missingArmPoints} from './src/camera-recovery.mjs';
+    import {BATTLE_EQUIPMENT,MENU_REACH} from './src/choice-layout.mjs';
+    import {menuFrame} from './src/menu-layout.mjs';
+    import {ArmorVisuals} from './src/armor-visuals.mjs';
+    import {WarriorVisuals} from './src/warrior-visuals.mjs';
+    import {LevelMusicPlayer,LevelMusicPreferences} from './src/level-music.mjs';
+    import {HandMenu} from './src/hand-menu.mjs';
+    import {SHADOW_YOGI_COST,MAGIC,WEAPONS,quantities,ARMOR,SHIELD,medkitQuantities,WARRIOR_PRICE} from './src/shop.mjs';
+    import {createSpear,createMace,createStone,createMud,createBranch,createBoneShuriken} from './src/projectile-visuals.mjs?v=20261107-hands2';
+    import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
+    import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+    import {RookieRetargeter} from './src/rig-retargeting.mjs?v=20261106-human-prior';
+    import {PoseReconstructor,upperBodyLandmarks} from './src/pose-reconstruction.mjs?v=20261106-human-prior';
+
+    window.setLoadingStage('Loading characters and scenery…');
+    const $=id=>document.getElementById(id);
+    const canvas=$('scene'),video=$('video'),overlay=$('overlay'),ctx=overlay.getContext('2d');
+    let environment=$('environment');
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    // Normal diagnostics stay behind the arena; fullscreen recovery covers it.
+    const scene=new THREE.Scene();renderer.setClearColor(0x000000,0);
+    const camera=new THREE.OrthographicCamera(-5,5,4.5,-.5,.1,60);
+    function resizeArena(){
+      const inMenu=canvas.dataset.menu==='true';
+      let left=Number(canvas.dataset.heroX)-.85,right=Number(canvas.dataset.heroX)+.85;
+      if(inMenu&&canvas.menuBounds){left=canvas.menuBounds.left;right=canvas.menuBounds.right;}
+      const frame=inMenu?menuFrame(innerWidth,innerHeight,left,right,canvas.dataset.environment==='halloweenShop'):battleFrame(innerWidth,innerHeight);
+      const height=frame.height;
+      const width=height*innerWidth/innerHeight;
+      camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;
+      camera.position.x=inMenu?(left+right)/2:0;
+      camera.position.y=frame.y;
+      if(inMenu){
+        const p=frame.painting;Object.assign(environment.style,{inset:'auto',left:p.left+'px',top:p.top+'px',width:p.width+'px',height:p.height+'px'});
+      }else Object.assign(environment.style,{inset:'0',left:'0',top:'0',width:'100%',height:'100%'});
+      camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+      const campaign=document.getElementById('campaignStatus');
+      if(campaign){
+        const x=inMenu?Number(canvas.dataset.heroX)-Number(canvas.dataset.direction)*1.8:0;
+        const normalized=inMenu?(x-camera.position.x)/width+.5:.5;
+        campaign.style.left=`${Math.max(110/innerWidth,Math.min(1-110/innerWidth,normalized))*100}%`;
+      }
+    }
+    camera.position.set(0,1.6,10);camera.lookAt(0,1.6,0);resizeArena();
+    import {throwBandSections,throwBandOpacity} from './src/throw-band.mjs';
+    const game=new TurnGame();const practice=game.playerShot;
+    const bandGroup=new THREE.Group();scene.add(bandGroup);let shownLaunch=null,bandStarted=0;
+    function updateThrowBand(now){
+      const launch=practice.lastLaunch;
+      if(launch?.origin&&launch!==shownLaunch){
+        shownLaunch=launch;bandStarted=now;
+        for(const child of [...bandGroup.children]){bandGroup.remove(child);child.geometry.dispose();child.material.dispose();}
+        const sections=throwBandSections(launch,Math.abs(game.enemyX-launch.origin.x));
+        // Feathered probability ribbon around the intended launch trajectory.
+        for(const width of [1,.8,.6,.4,.2]){
+          const vertices=[];
+          for(let i=1;i<sections.length;i++){
+            const points=[sections[i-1],sections[i]];
+            const pair=points.map(p=>[p.center+(p.low-p.center)*width,p.center+(p.high-p.center)*width]);
+            for(const [j,k] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])vertices.push(points[j].x,pair[j][k],.05);
+          }
+          const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+          const material=new THREE.MeshBasicMaterial({color:0xffd35c,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,depthTest:false});
+          const ribbon=new THREE.Mesh(geometry,material);ribbon.userData.peakOpacity=.12;ribbon.renderOrder=20;bandGroup.add(ribbon);
+        }
+        // World-space tubes keep contrasting outlines visible across viewports.
+        function contour(key,radius,color,opacity,dashed=false){
+          const points=sections.map(p=>new THREE.Vector3(p.x,p[key],.08));
+          const curve=new THREE.CatmullRomCurve3(points);
+          const add=part=>{
+            const geometry=new THREE.TubeGeometry(part,64,radius,6,false);
+            const material=new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false,depthTest:false});
+            const mesh=new THREE.Mesh(geometry,material);mesh.userData.peakOpacity=opacity;mesh.renderOrder=21+(color===0xfff5c4?1:0);bandGroup.add(mesh);
+          };
+          if(dashed){
+            const length=curve.getLength(),count=Math.max(1,Math.ceil(length/.24));
+            for(let i=0;i<count;i++){
+              const a=i/count,b=Math.min(1,(i+.6)/count);
+              add(new THREE.CatmullRomCurve3(Array.from({length:5},(_,j)=>curve.getPointAt(a+(b-a)*j/4))));
+            }
+          }else add(curve);
+        }
+        contour('center',.009,0xffe6a0,.42,true);
+        for(const edge of ['low','high']){
+          contour(edge,.027,0x302416,.85,true);
+          contour(edge,.012,0xfff5c4,.95,true);
+        }
+      }
+      const alpha=throwBandOpacity((now-bandStarted)/1000);
+      bandGroup.visible=!screen&&launch===shownLaunch&&alpha>0;
+      bandGroup.children.forEach(child=>{child.material.opacity=alpha*child.userData.peakOpacity;});
+    }
+
+    let placement=battlePlacement(game.direction);
+    function setEnvironment(name){
+      document.body.toggleAttribute('data-market',name==='halloweenShop');
+      document.body.toggleAttribute('data-halloween',name==='halloween');
+      const arena=name==='battle'||name==='halloween';
+      const url=new URL(backgroundURL(name),document.baseURI).href;
+      // Normal screen entry already installed the decoded target element.
+      if(environment.src!==url)environment.src=url;
+      environment.style.transform=arena&&placement.mirror?'scaleX(-1)':'';
+      light.position.x=arena?-3.5*game.direction:-3.5;
+      environment.alt=name==='halloweenShop'?'A lantern-lit Halloween market with pumpkins and potions':name==='halloween'?'A moonlit castle overlooks two pumpkin-lined cliffs':arena?'An unbroken ravine between a castle and the trolls’ forest and mountains':name==='shop'?'A quiet sage canvas merchant stall':'A sunlit medieval town street';
+      canvas.dataset.environment=name;canvas.dataset.mirrored=String(arena&&placement.mirror);
+    }
+    const cameraRecovery=new CameraRecoveryView($('cameraRecovery'),video,game.throwingSide);
+    const sceneUI=new SceneUI(()=>game.heroX,-game.direction);const handMenu=new HandMenu(scene,game.direction,sceneUI);let screen='start',buying=null,mergeTarget=null,warriorPage=0,partnerPage=0;
+    const musicPreferences=new LevelMusicPreferences();
+    const musicPlayer=new LevelMusicPlayer(blocked=>$('enableMusic').hidden=!blocked);
+    $('enableMusic').addEventListener('click',()=>musicPlayer.unlock());
+    const campaignStatus=document.createElement('div');campaignStatus.id='campaignStatus';campaignStatus.style.cssText='position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:3;text-align:center;color:#24434b;pointer-events:none;white-space:nowrap';document.body.append(campaignStatus);
+    const campaignTitle=document.createElement('div');campaignTitle.id='campaignTitle';campaignTitle.style.cssText='font-size:20px;font-weight:750;margin-bottom:6px';campaignStatus.append(campaignTitle);
+    const wallet=document.createElement('div');wallet.id='wallet';wallet.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 15px;border-radius:22px;background:#eff7eadd;box-shadow:0 3px 16px #24434b15';campaignStatus.append(wallet);
+    const coin=document.createElement('img');coin.src=COIN_URL;coin.width=42;coin.height=42;coin.alt='';
+    wallet.append(coin);const coinCount=document.createElement('strong');coinCount.id='coinCount';coinCount.style.fontSize='36px';wallet.append(coinCount);
+    const crystal=document.createElement('canvas');crystal.width=crystal.height=96;
+    crystal.style.cssText='width:40px;height:40px;margin-left:8px';drawCrystal(crystal.getContext('2d'),48,48,47);
+    const orbCount=document.createElement('strong');orbCount.id='orbCount';orbCount.style.cssText='font-size:34px;color:#692899';wallet.append(crystal,orbCount);
+    const heart=document.createElement('span');heart.textContent='♥';heart.style.cssText='font-size:30px;color:#9b4b47;margin-left:14px';wallet.append(heart);const walletHealth=document.createElement('strong');walletHealth.style.fontSize='34px';wallet.append(walletHealth);
+    const handHint=document.createTextNode('');
+    $('handHint').prepend(handHint);
+    function updateHandHint(){
+      handHint.data=`Use your ${game.heroSide} hand (the outer hand in the mirrored preview). `;
+    }
+    updateHandHint();
+    const preloadImage=imagePreloader();
+    const backgroundURL=name=>`./assets/backgrounds/${BACKGROUNDS[name].file}`;
+    let retryScreen=null;
+    const transitionError=document.createElement('div');transitionError.id='transitionError';transitionError.hidden=true;
+    transitionError.style.cssText='position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:8;max-width:85vw;padding:16px;border-radius:12px;background:#fff7e5;color:#24434b;box-shadow:0 4px 24px #24434b44';
+    transitionError.setAttribute('role','alert');
+    const transitionMessage=document.createElement('span'),retryScreenButton=document.createElement('button');
+    retryScreenButton.textContent='Retry';retryScreenButton.style.marginLeft='12px';
+    retryScreenButton.onclick=()=>retryScreen?.();transitionError.append(transitionMessage,retryScreenButton);document.body.append(transitionError);
+    const transitions=new ScreenTransition({canvas,capture:()=>renderer.render(scene,camera),layers:()=>[environment,campaignStatus,$('turnStatus'),$('resultPanel')],onError:error=>{
+      transitionMessage.textContent='Could not load the next screen. '+error.message;
+      transitionError.hidden=false;
+    }});
+    for(const name of Object.keys(BACKGROUNDS))preloadImage(backgroundURL(name)).catch(()=>{});
+    function enterScreen(background,commit){
+      if(transitions.busy)return;
+      if(switchPanel.open)switchPanel.close();
+      clearDamagePopups(); // Before the outgoing frame is captured, including debug jumps.
+      retryScreen=()=>enterScreen(background,commit);transitionError.hidden=true;
+      transitions.run(()=>preloadImage(backgroundURL(background)),prepared=>{
+        environment=presentDecodedImage(environment,prepared);
+        pendingHand=null;pendingInput=false;handTime=-Infinity;game.resetInput();
+        commit();
+      });
+    }
+    function maybeStartGame(){
+      if(ready&&troll&&!handMenu.items.length&&screen==='start'){
+        showScreen('start');
+      }
+    }
+    const projectiles={orb:createOrb(),spikedOrb:createOrb(true),stone:createStone(),spear:createSpear(),mace:createMace()};let rock=projectiles.stone;
+    const inventoryProjectiles={stone:createStone(),spear:createSpear(),mace:createMace()};
+    for(const obj of Object.values(inventoryProjectiles))obj.visible=false;
+    const projectileBounds=Object.fromEntries(Object.entries(projectiles).map(([weapon,obj])=>{
+      obj.rotation.z=weapon==='spear'?Math.PI/7.2:0;
+      const size=new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());obj.rotation.z=0;
+      return [weapon,{width:size.x,height:size.y}];
+    }));
+    function choiceVisual(item){const source=projectileBounds[item.weapon];const size=containSize(source.width,source.height,BATTLE_EQUIPMENT.objectWidth,item.choiceHeight);return {...size,scale:size.height/source.height};}
+    for(const obj of Object.values(projectiles)){obj.visible=false;scene.add(obj);}
+    const stockLabels=Object.fromEntries(['stone','spear','mace'].map(w=>[w,textLabel(256,192,.64,.48)]));
+    const enemyBone=createBone();
+    const enemyModels={trap:createTrap(),bone:enemyBone,mud:createMud(),stone:projectiles.stone.clone(),branch:createBranch(),shuriken:createBoneShuriken()};
+    const mudMesh=new THREE.Group();mudMesh.add(...Object.values(enemyModels));mudMesh.visible=false;scene.add(mudMesh);
+    const pickupMaterial=new THREE.MeshBasicMaterial({color:'#369474',side:THREE.DoubleSide,depthTest:false});
+    const pickupRing=new THREE.Mesh(new THREE.RingGeometry(.16,.19,48,1,0,.001),pickupMaterial);
+    pickupRing.renderOrder=10;scene.add(pickupRing);pickupRing.visible=false;
+    const weaponCloud=new EquipmentBanner(scene);
+    const weaponSelection=new SelectionDisplay(weaponCloud.group,game.direction);
+    weaponCloud.group.add(pickupRing,...Object.values(inventoryProjectiles),...Object.values(stockLabels).map(label=>label.sprite));
+    const shoulderOffsets={},handAnchor=new THREE.Vector3(),grip=new THREE.Vector3();
+    let shieldVisuals,shieldZone=null;
+    let handTime=-Infinity,pendingHand=null,pendingInput=false;
+    let gameplayBlocked=true,gameplayTime=performance.now(),gameplayFrameTime=gameplayTime;
+    // Recovery and both fades block simulation and input. Cancel on entry AND
+    // exit, and discard every sample behind the camera view. Resuming requires
+    // a new inference sample and a fresh hold, never a buffered gesture.
+    const switchButton=document.createElement('button');
+    switchButton.id='switchWarrior';
+    switchButton.textContent='Switch warrior';switchButton.hidden=true;
+    switchButton.style.cssText='position:fixed;transform:translate(-50%,-50%);z-index:8;border:2px solid #efba68;border-radius:8px;background:#392547;color:#fff4d1;padding:6px 10px;font-weight:750;white-space:nowrap';
+    const switchPanel=document.createElement('dialog');
+    switchPanel.setAttribute('aria-label','Switch warrior');
+    switchPanel.style.cssText='border:2px solid #b68a53;border-radius:12px;background:#fff3db;color:#392516;max-height:70vh;overflow:auto';
+    weaponCloud.overlay.append(switchButton);
+    document.body.append(switchPanel);
+    const equipmentOpen=()=>!screen&&!transitions.busy&&game.equipmentSelectionAvailable&&
+      (!game.campaign.yogi||game.hasSwitchableReserve);
+    const maySwitch=()=>equipmentOpen()&&game.hasSwitchableReserve;
+
+    const switchTarget=new THREE.Vector3();
+    const switchProjection=new THREE.Vector3();
+    let switchHoldAt=null;
+    function placeSwitchButton(){
+      switchTarget.set(game.heroX-game.direction*1.3,MENU_REACH.top-.15,0);
+      switchProjection.copy(switchTarget).project(camera);
+      const x=(switchProjection.x+1)*innerWidth/2,y=(1-switchProjection.y)*innerHeight/2;
+      const half=switchButton.offsetWidth/2+8;
+      switchButton.style.left=Math.max(half,Math.min(innerWidth-half,x))+'px';
+      switchButton.style.top=Math.max(25,y)+'px';
+    }
+    function holdSwitchButton(now,fresh){
+      if(!fresh||!maySwitch()||switchPanel.open||practice.state==='held'||
+         Math.abs(grip.x-switchTarget.x)>.65||Math.abs(grip.y-switchTarget.y)>.15){
+        switchHoldAt=null;
+        return false;
+      }
+      switchHoldAt??=now;
+      if(now-switchHoldAt>=350){
+        switchHoldAt=null;
+        switchButton.click();
+      }
+      return true;
+    }
+    switchButton.onclick=()=>{
+      if(!maySwitch()||switchPanel.open)return;
+      switchPanel.replaceChildren();
+      for(const warrior of game.campaign.livingWarriors){
+        const row=document.createElement('p');
+        const option=document.createElement('button');
+        option.textContent=`#${warrior.id} · Level ${warrior.level} · ${warrior.health} HP`;
+        option.disabled=warrior.id===game.campaign.activeWarriorId;
+        option.onclick=()=>{if(game.switchWarrior(warrior.id))switchPanel.close();};
+        row.append(option);switchPanel.append(row);
+      }
+      const back=document.createElement('button');
+      back.textContent='Back';back.onclick=()=>switchPanel.close();switchPanel.append(back);
+      switchPanel.showModal();syncGameplayPause();
+    };
+    function syncGameplayPause(){
+      game.trackingPaused=cameraRecovery.blocking;
+      const blocked=switchPanel.open||transitions.busy||mode!=='camera'||game.isPaused;
+      if(blocked!==gameplayBlocked){
+        switchHoldAt=null;game.resetInput();handMenu.resetInput();weaponSelection.reset();pickupRing.visible=false;
+        latest=null;latestTime=0;
+        pendingHand=null;pendingInput=false;handTime=-Infinity;
+      }
+      if(blocked){pendingHand=null;pendingInput=false;handTime=-Infinity;}
+      gameplayBlocked=blocked;canvas.dataset.paused=String(blocked);
+      return blocked;
+    }
+    const recorder=new PoseRecorder();
+    const poseTrace=createPoseTrace('throw',{backend:'MediaPipe Pose Landmarker'});
+    const landmarkNames=[
+      'nose','left_eye_inner','left_eye','left_eye_outer','right_eye_inner','right_eye','right_eye_outer',
+      'left_ear','right_ear','mouth_left','mouth_right','left_shoulder','right_shoulder','left_elbow',
+      'right_elbow','left_wrist','right_wrist','left_pinky','right_pinky','left_index','right_index',
+      'left_thumb','right_thumb','left_hip','right_hip','left_knee','right_knee','left_ankle',
+      'right_ankle','left_heel','right_heel','left_foot_index','right_foot_index',
+    ];
+    $('downloadTrace').addEventListener('click',()=>poseTrace.download(performance.now()));
+    // Keep the full inference input before the duel filters points to its upper-body rig.
+    function tracePose(now,points){
+      const videoWidth=video.videoWidth,videoHeight=video.videoHeight;
+      poseTrace.record({
+        time:now, model:loadedModel, videoWidth, videoHeight, viewportWidth:innerWidth, viewportHeight:innerHeight,
+        points:(points??[]).map((point,index)=>[
+          landmarkNames[index],point.x*videoWidth,point.y*videoHeight,point.visibility??point.presence??null
+        ]),
+        screen:screen||'battle', phase:game.phase, throwingSide:game.throwingSide,
+        hand:pendingHand, trackingPaused:cameraRecovery.blocking, debug:!$('debugPanel').hidden,
+      });
+    }
+    function saveRecording(){
+      const track=recorder.stop();
+      const url=URL.createObjectURL(new Blob([JSON.stringify(track)],{type:'application/json'}));
+      const link=document.createElement('a');link.href=url;
+      link.download=`throw-pose-${new Date().toISOString().replaceAll(':','-')}.json`;link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      $('record').textContent='Record pose track';$('record').setAttribute('aria-pressed','false');
+    }
+    // Panel visibility is independent of capture and the fixed arena projection.
+    function toggleVideoPanel(open){window.setCameraPanelOpen(open);}
+    const stageSelect=$('debugStage');
+    for(const [world,levels] of Object.entries(game.debugWorlds)){
+      const group=document.createElement('optgroup');
+      group.label=world==='halloween'?'Halloween':'Kingdom';
+      for(const {id,name} of levels){
+        const label=world==='halloween'?'Halloween '+id+' · '+name:'Kingdom · '+name;
+        group.append(new Option(label,world+'-'+id));
+      }
+      stageSelect.append(group);
+    }
+    $('debugStart').addEventListener('click',()=>{
+      if(!ready||!troll||transitions.busy)return;
+      const [world,id]=stageSelect.value.split('-');
+      enterScreen(world==='halloween'?'halloween':'battle',()=>{
+        game.startDebugLevel(world,Number(id));
+        resultStartedAt=null;buying=null;mergeTarget=null;warriorPage=0;
+        weaponSelection.reset();pickupRing.visible=false;
+        applyLevel();
+      });
+    });
+    $('debug').addEventListener('click',()=>{
+      $('debugPanel').hidden=!$('debugPanel').hidden;
+      $('debug').setAttribute('aria-expanded',String(!$('debugPanel').hidden));
+      if(!$('debugPanel').hidden)$('stagePicker').scrollIntoView({block:'nearest'});
+    });
+    $('record').addEventListener('click',()=>{
+      if(recorder.active){saveRecording();return;}
+      recorder.start(performance.now(),{createdAt:new Date().toISOString(),model:`MediaPipe Pose Landmarker ${loadedModel} float16 v1`,mirrored:true,legTracking:false,gestureConfig:practice.gestures.config});
+      $('record').textContent='Stop & download';$('record').setAttribute('aria-pressed','true');
+    });
+    function updatePractice(now,acceptInput=true){
+      if(!ready)return;
+      const freshHand=performance.now()-handTime<=160;
+      // Palm attachment follows the final rendered rig, including smoothing and joint limits.
+      grip.set(-.025,-.045,.025);rig.bones['Hand.'+game.throwingSide].localToWorld(grip);
+      acceptInput=acceptInput&&!transitions.busy;
+      shieldVisuals.update(now,game.campaign.shield&&!game.terminal);
+      shieldZone=shieldVisuals.polygon();
+      if(acceptInput&&holdSwitchButton(now,freshHand)){
+        game.input(null,now);pendingInput=false;
+      }else if(acceptInput&&pendingInput){
+        if(screen)handMenu.input(pendingHand,now,{x:grip.x,y:grip.y});else game.input(pendingHand,now,{x:grip.x,y:grip.y});pendingInput=false;
+      }else if(acceptInput&&!freshHand){if(screen)handMenu.input(null,now,{x:grip.x,y:grip.y});else game.input(null,now);}
+      for(const obj of Object.values(inventoryProjectiles))obj.visible=false;
+      for(const obj of Object.values(projectiles)){obj.visible=false;obj.scale.set(game.direction,1,1);obj.rotation.z=0;}for(const label of Object.values(stockLabels))label.sprite.visible=false;
+      const weapon=practice.state==='flying'?game.activeWeapon:game.campaign.peek();
+      if(projectiles[weapon]&&projectiles[weapon]!==rock){rock.visible=false;rock=projectiles[weapon];}
+      rock.scale.x=game.direction;rock.rotation.z=0;
+      rock.visible=!(game.campaign.yogi&&practice.state==='waiting')&&!screen&&['player','player-flight','hero-dying'].includes(game.phase)&&!['landed','finished'].includes(practice.state);
+      if(practice.state==='held'){
+        practice.position={x:grip.x,y:grip.y};rock.position.copy(grip);
+      }else{
+        rock.position.set(practice.position.x,practice.position.y,.12);
+        if(practice.state==='flying'){
+          // Brief release continuity from the real palm, without feeding pose
+          // coordinates into physics or hit outcomes. Fully ballistic after 160 ms.
+          const t=Math.max(0,Math.min(1,practice.flightAge/.16)),weight=1-t*t*(3-2*t);
+          rock.position.x+=(practice.releaseOffset?.x??0)*weight;
+          rock.position.y+=(practice.releaseOffset?.y??0)*weight;
+        }
+      }
+      const selectionActive=equipmentOpen();
+      const weaponChoices=game.weaponChoices();
+      if(selectionActive)for(const item of weaponChoices){
+        if(!game.realTime&&practice.state==='held'&&item.weapon===weapon)continue;
+        const obj=inventoryProjectiles[item.weapon];obj.visible=true;obj.position.set(item.x,item.y,.12);const visual=choiceVisual(item),choiceScale=visual.scale;obj.scale.set(game.direction*choiceScale,choiceScale,choiceScale);obj.rotation.z=item.weapon==='spear'?Math.PI/7.2*game.direction:0;
+        if(item.weapon==='stone')continue;
+        const label=stockLabels[item.weapon],count=String(game.campaign.stock[item.weapon]);if(label.sprite.userData.text!==count){label.paint(count);trimSprite(label.sprite,label.sprite.material.map.image,6);}sceneUI.fitSprite(label.sprite,BATTLE_EQUIPMENT.countWidth,item.choiceHeight);sceneUI.placeBeside(label.sprite,obj.position,BATTLE_EQUIPMENT.objectWidth,{gap:BATTLE_EQUIPMENT.countGap,z:1.5});label.sprite.position.x=item.x-game.direction*(BATTLE_EQUIPMENT.objectWidth/2+BATTLE_EQUIPMENT.countGap+BATTLE_EQUIPMENT.countWidth/2);label.sprite.visible=true;
+      }
+      // All reserved rows and the complete arm arc determine the scroll, even
+      // when only stones remain or a selected object is attached to the palm.
+      const rows=game.weaponSlots().map(item=>({
+        x:item.x-game.direction*.27,y:item.y,width:BATTLE_EQUIPMENT.scrollWidth,height:item.choiceHeight
+      }));
+      if(game.hasSwitchableReserve)rows.push({x:game.heroX-game.direction*1.57,y:MENU_REACH.top-.15,
+        width:BATTLE_EQUIPMENT.scrollWidth,height:.3});
+      weaponCloud.fit(selectionActive?rows:[],{reach:{...MENU_REACH,fabricFraction:.72}});
+      switchButton.hidden=!game.hasSwitchableReserve;
+      if(selectionActive&&game.hasSwitchableReserve)placeSwitchButton();
+      const selectionProgress=practice.state==='held'?game.weaponPickup.progress:practice.gestures.progress;
+      if(selectionActive){
+        const describe=id=>{const item=game.weaponChoices().find(i=>i.weapon===id);return item?{id,...item,clearance:choiceVisual(item).width/2+.12}:null;};
+        weaponSelection.update(now,{target:describe(game.pickupFocus),progress:selectionProgress,
+          selected:practice.state==='held'?describe(weapon):null,blocked:game.pickupBlocked});
+      }else weaponSelection.reset();
+      const progress=practice.state==='held'?game.weaponPickup.progress:practice.gestures.progress;
+      pickupRing.visible=!screen&&game.phase==='player'&&['waiting','held'].includes(practice.state)&&progress>0&&freshHand;
+      if(pickupRing.visible){
+        pickupRing.position.set(grip.x,grip.y,grip.z+.15);
+        pickupRing.geometry.dispose();
+        pickupRing.geometry=new THREE.RingGeometry(.16,.19,48,1,Math.PI/2,Math.PI*2*progress);
+      }
+      $('throwStatus').textContent={waiting:'Reach outward and hold near the rock',held:'Rock held — sweep toward the opponent',flying:'Rock in flight',landed:'Throw resolved — next rock coming',finished:'Troll defeated — game stopped'}[practice.state];
+      $('throwCount').textContent=`Throws: ${practice.count}`;
+    }
+    scene.add(new THREE.HemisphereLight('#f7fdff','#739a94',2));
+    const light=new THREE.DirectionalLight('#fff3db',3);light.position.set(-3.5,7,6);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.025;light.shadow.bias=-.0002;
+    light.shadow.camera.left=-4;light.shadow.camera.right=4;light.shadow.camera.top=6;light.shadow.camera.bottom=-4;
+    scene.add(light);
+    // Characters stand directly on the painted banks. Soft contact shadows
+    // provide grounding without a podium or an opaque plane hiding the art.
+    const shadowCanvas=document.createElement('canvas');shadowCanvas.width=128;shadowCanvas.height=32;
+    const shadowContext=shadowCanvas.getContext('2d'),gradient=shadowContext.createRadialGradient(64,16,0,64,16,64);
+    gradient.addColorStop(0,'#30271965');gradient.addColorStop(1,'#30271900');shadowContext.fillStyle=gradient;shadowContext.fillRect(0,0,128,32);
+    function contactShadow(x){
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));
+      sprite.scale.set(1.35,.16,1);sprite.position.set(x,.01,-.5);scene.add(sprite);return sprite;
+    }
+    const heroShadow=contactShadow(game.heroX),trollShadow=contactShadow(game.enemyX);
+    const healthTrack=new THREE.Mesh(new THREE.PlaneGeometry(ARENA.barWidth+.10,.17),new THREE.MeshBasicMaterial({color:'#34473b',depthTest:false}));
+    healthTrack.position.set(placement.troll.bar.x,placement.troll.bar.y,1.5);healthTrack.renderOrder=18;scene.add(healthTrack);
+    const healthFill=new THREE.Mesh(new THREE.PlaneGeometry(ARENA.barWidth,.10),new THREE.MeshBasicMaterial({color:'#a9e39d',depthTest:false}));
+    healthFill.position.set(placement.troll.bar.x,placement.troll.bar.y,1.6);healthFill.renderOrder=19;scene.add(healthFill);
+    function textLabel(width,height,worldWidth,worldHeight,framed=false){
+      const image=document.createElement('canvas');image.width=width;image.height=height;
+      const texture=new THREE.CanvasTexture(image);texture.colorSpace=THREE.SRGBColorSpace;
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,depthTest:false,toneMapped:false}));
+      sceneUI.fitSprite(sprite,worldWidth,worldHeight);sprite.renderOrder=20;scene.add(sprite);
+      return {sprite,paint(text,color='#24434b'){
+        const c=image.getContext('2d');c.clearRect(0,0,width,height);
+        if(framed){
+          c.fillStyle='#24434bf0';c.strokeStyle=color;c.lineWidth=6;
+          c.beginPath();c.roundRect(5,5,width-10,height-10,24);c.fill();c.stroke();
+        }
+        sprite.userData.text=text;c.fillStyle=color;
+        c.font=`700 ${Math.floor(height*.65)}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText(text,width/2,height/2,width-12);texture.needsUpdate=true;
+      }};
+    }
+    const healthLabel=textLabel(192,128,.57,.38,true);healthLabel.sprite.position.set(placement.troll.value.x,placement.troll.value.y,1.6);
+    const heroTrack=healthTrack.clone();heroTrack.position.x=game.heroX;scene.add(heroTrack);
+    const heroFill=new THREE.Mesh(healthFill.geometry.clone(),healthFill.material.clone());heroFill.position.set(placement.hero.bar.x,placement.hero.bar.y,1.6);heroFill.renderOrder=19;scene.add(heroFill);
+    const heroLabel=textLabel(192,128,.57,.38,true);heroLabel.sprite.position.set(placement.hero.value.x,placement.hero.value.y,1.6);
+    const damagePopups=[];
+    function clearDamagePopups(){
+      for(const popup of damagePopups){scene.remove(popup.sprite);popup.sprite.material.map.dispose();popup.sprite.material.dispose();}
+      damagePopups.length=0;
+    }
+    function spawnDamagePopup(impact){
+      const duration=impact.target==='troll'&&impact.health===0?GAME_CONFIG.deathSeconds*1000:3000;
+      for(let index=0;index<impact.orb;index++){
+        const drop=textLabel(144,144,.38,.38);
+        drawCrystal(drop.sprite.material.map.image.getContext('2d'),72,72,68);
+        drop.sprite.material.map.needsUpdate=true;drop.sprite.renderOrder=23;
+        const offset=(index-(impact.orb-1)/2)*.46;
+        damagePopups.push({sprite:drop.sprite,born:impact.time,x:game.enemyX,y:.21,
+          direction:impact.direction,orb:true,index,offset,duration});
+      }
+      if(!impact.damage)return;
+      const label=textLabel(256,160,.74,.46,true);label.paint(`−${impact.damage}`,'#ffce85');
+      label.sprite.position.set(impact.point.x,impact.point.y,1.7);label.sprite.renderOrder=22;
+      damagePopups.push({sprite:label.sprite,born:impact.time,x:impact.point.x,y:impact.point.y,direction:impact.direction,duration});
+    }
+    // Each badge follows the incoming projectile's horizontal direction, with
+    // a shared drift and fade timed to the fall for fatal hits.
+    function updateDamagePopups(now){
+      for(let i=damagePopups.length-1;i>=0;i--){
+        const popup=damagePopups[i],t=Math.max(0,Math.min(1,(now-popup.born)/popup.duration));
+        if(t>=1){scene.remove(popup.sprite);popup.sprite.material.map.dispose();popup.sprite.material.dispose();damagePopups.splice(i,1);continue;}
+        popup.sprite.position.x=popup.x+popup.direction*(1.2+(popup.offset??0))*(1-(1-t)**3);
+        if(popup.orb){
+          const beat=t*(2+popup.index*.35);
+          const u=beat%1;
+          popup.sprite.position.y=popup.y+4*u*(1-u)*(.32+.07*popup.index)*(.55**Math.floor(beat));
+        }else popup.sprite.position.y=popup.y;
+        popup.sprite.material.opacity=popup.duration===3000?(1-t)**1.3:Math.min(1,(1-t)*2.5);
+      }
+    }
+    let lastHealth=null,lastHeroHealth=null,lastPhase=null,lastEnemy=null;
+    function paintHealth(fill,label,value,max,x){
+      const fraction=value/max;fill.visible=fraction>0;fill.userData.fraction=fraction;
+      fill.scale.x=Math.max(.0001,fraction);fill.position.x=x-ARENA.barWidth*(1-fraction)/2;
+      fill.material.color.set(fraction>.3?'#a9e39d':'#ff906a');label.paint(String(value),'#e8f4d8');
+    }
+    let resultStartedAt=null;
+    function updateCombatHUD(now){
+      warriorVisuals?.sync(game.campaign.activeWarrior.level,game.campaign.armor,now/1000,game);
+      armorVisuals?.sync(game.campaign.armor);
+      if([1,4,5,6].includes(game.campaign.activeWarrior.level))for(const parts of Object.values(armorVisuals?.parts??{}))for(const part of parts)part.visible=false;
+      for(const part of armorVisuals?.parts.torso??[])part.scale.set(({1:1,2:1.12,3:1.26,4:1.32,5:1}[game.campaign.activeWarrior.level]),1,({1:1,2:1.12,3:1.26,4:1.32,5:1}[game.campaign.activeWarrior.level]));
+      if(lastHealth!==`${practice.health}/${practice.config.health}`){lastHealth=`${practice.health}/${practice.config.health}`;paintHealth(healthFill,healthLabel,practice.health,practice.config.health,placement.troll.bar.x);}
+      if(lastHeroHealth!==`${game.heroHealth}/${game.heroMaxHealth}`){lastHeroHealth=`${game.heroHealth}/${game.heroMaxHealth}`;paintHealth(heroFill,heroLabel,game.heroHealth,game.heroMaxHealth,placement.hero.bar.x);}
+      for(const impact of game.takeEvents()){
+        if(impact.shielded)shieldVisuals.flash(impact.time);
+        const name={shield:'Blocked',head:'Head',torso:'Body',legs:'Legs',miss:'Miss'}[impact.zone];spawnDamagePopup(impact);
+        $('combatStatus').textContent=`${impact.target==='hero'?'Hero':'Troll'}: ${name}, ${impact.damage} damage. Hero ${game.heroHealth}, troll ${practice.health}.`;
+        canvas.dataset.hitZone=impact.zone;
+      }
+      canvas.dataset.health=String(practice.health);canvas.dataset.heroHealth=String(game.heroHealth);canvas.dataset.phase=game.phase;
+      if(game.phase==='victory'&&game.nextLevel){
+        game.changePhase('menu');
+        musicPlayer.fadeOut();
+        game.heroHealth=game.campaign.reward(game.level.id,game.heroHealth);
+        enterScreen(menuBackground('shop'),()=>{
+          prepareNextLevel();
+          applyScreen('shop');
+        });
+      }
+      // Final victory or defeat stays visible for five wall-clock seconds, even
+      // with tracking/camera paused. A kingdom victory keeps the army for world selection.
+      if(game.terminal){
+        if(resultStartedAt===null){
+          resultStartedAt=performance.now();
+          musicPlayer.fadeOut();
+          const earned=game.clearedKingdom
+            ?musicPreferences.completeCampaign(game.mode):[];
+          $('musicReward').hidden=!earned.length;
+          $('musicReward').textContent=earned.length?`Music unlocked · ${earned.join(' and ')}`:'';
+        }
+        const remaining=Math.max(0,5000-(performance.now()-resultStartedAt));
+        $('returnCountdown').textContent=String(Math.ceil(remaining/1000));
+        if(remaining===0)enterScreen('start',()=>{
+          game.returnToTown();
+          prepareNextLevel();
+          game.paused=mode!=='camera';
+          resultStartedAt=null;buying=null;
+          lastHealth=lastHeroHealth=lastPhase=lastEnemy=null;
+          clearDamagePopups();restoreTroll();pendingHand=null;pendingInput=false;handTime=-Infinity;
+          solver?.reset();latest=null;weaponSelection.reset();pickupRing.visible=false;
+          applyScreen('start');updateCombatHUD(gameplayTime);
+        });
+      }else resultStartedAt=null;
+      const menu=Boolean(screen);
+      campaignStatus.hidden=screen==='start';wallet.style.display=screen&&!['music','worlds','normalTempo','hardTempo'].includes(screen)?'flex':'none';
+      campaignTitle.textContent=screen?({start:'Start game',normalTempo:'Normal · Choose pace',hardTempo:'Hard · Choose pace',music:'Level music',worlds:'Choose a world',magic:'Magic · One relic per level',shop:game.world==='halloween'?'Moonlight Market':'Shop',weapons:'Weapons',armor:'Protection',medkit:'Medkit',warriors:'Warriors',merge:'Merge warriors · Choose a warrior',donor:`Choose a second warrior · #${mergeTarget} selected`,quantity:'How many?'}[screen]):game.world==='halloween'?`Halloween ${game.level.id} · ${game.level.name}`:`${WEAPONS[game.campaign.peek()].name}${game.campaign.peek()==='stone'?'':' '+game.campaign.stock[game.campaign.peek()]}`;
+      orbCount.textContent=String(game.campaign.orbs);
+      if(screen==='shop'&&game.campaign.nextSpell)campaignTitle.textContent+=' · '+MAGIC[game.campaign.nextSpell].name+' equipped';
+      if(!screen&&game.spell)campaignTitle.textContent+=' · '+MAGIC[game.spell].name+(game.spell==='ward'?' ×'+game.wardHits:'');
+      coinCount.textContent=String(game.campaign.coins);walletHealth.textContent=String(game.heroHealth);wallet.setAttribute('aria-label',`${game.campaign.coins} coins, ${game.campaign.orbs} orbs, ${game.heroHealth} health`);
+      updateQueue();updateWarriorQueue();
+      if(!screen&&game.world!=='halloween')campaignTitle.textContent+=` · Warrior #${game.campaign.activeWarriorId} · Level ${game.campaign.activeWarrior.level} · ${game.campaign.warriors.filter(w=>w.health>0).length} alive`;
+      if(!screen&&game.level)campaignTitle.textContent+=` · ${game.enemyIndex+1} / ${game.level.trolls.length}`;
+      if(troll&&menu)troll.visible=false;
+      trollShadow.visible=!menu&&Boolean(troll?.visible);
+
+      healthTrack.visible=healthLabel.sprite.visible=heroTrack.visible=heroLabel.sprite.visible=!menu;
+      healthFill.visible=!menu&&practice.health>0;heroFill.visible=!menu&&game.heroHealth>0;
+      $('resultPanel').hidden=!game.terminal;
+      $('resultTitle').textContent=game.phase==='victory'?'You won!':'You lost';
+      $('turnStatus').hidden=menu||game.terminal;
+      $('turnStatus').textContent=game.realTime?'Speed mode · aim your throw':{'player':'Your turn','player-flight':'Your throw','enemy-pickup':"Troll’s turn",'enemy-windup':"Troll’s turn",'enemy-flight':"Troll’s throw",'enemy-recovery':"Troll’s turn",'enemy-dying':'Troll defeated'}[game.phase]??'';
+      if(game.campaign.yogi&&game.phase==='player'&&practice.state!=='flying')$('turnStatus').textContent=practice.state==='held'?'Throw toward the troll':`Reach ${game.heroSide} to summon a sphere`;
+      if(lastPhase!==game.phase){
+        lastPhase=game.phase;pendingInput=false;
+        if(game.terminal&&recorder.active)saveRecording();
+      }
+    }
+    // Commit the side together with the new screen, after the outgoing
+    // scene has been captured. A repeated draw is a valid outcome.
+    function prepareNextLevel(){
+      game.prepareLevelSide();
+      placement=battlePlacement(game.direction);
+      rig.root.position.x=heroShadow.position.x=game.heroX;
+      troll.position.x=trollShadow.position.x=game.enemyX;
+      troll.scale.x=game.direction;
+      troll.rotation.y=-.35*game.direction;
+      heroTrack.position.x=placement.hero.bar.x;
+      healthTrack.position.x=placement.troll.bar.x;
+      heroLabel.sprite.position.x=placement.hero.value.x;
+      healthLabel.sprite.position.x=placement.troll.value.x;
+      lastHealth=lastHeroHealth=null;
+      handAnchor.copy(shoulderOffsets[game.throwingSide]).add(rig.root.position);
+      shieldVisuals.hand=rig.bones['Hand.'+game.shieldSide];
+      shieldZone=null;
+      handMenu.setDirection(game.direction);
+      weaponSelection.setDirection(game.direction);
+      cameraRecovery.setSide(game.throwingSide);
+      if(mode==='camera')cameraRecovery.start(performance.now());
+      solver.reset();latest=null;
+      updateHandHint();
+    }
+    function restoreTroll(){
+      if(!troll)return;troll.visible=true;troll.rotation.set(0,-.35*game.direction,0);troll.position.y=0;
+      troll.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material]){m.opacity=1;m.depthWrite=true;}});
+      trollMixer?.setTime(0);
+    }
+    function startLevel(id=1,mode=game.mode){
+      enterScreen(game.world==='halloween'?'halloween':'battle',()=>{
+        if(game.worldsUnlocked)game.newCampaign(mode);
+        else if(game.mode!==mode)game.setMode(mode);
+        game.startLevel(id);
+        applyLevel();
+      });
+    }
+    function applyLevel(){
+      screen=null;handMenu.clear();delete canvas.dataset.menu;resizeArena();
+      setEnvironment(game.world==='halloween'?'halloween':'battle');
+      musicPlayer.play(musicPreferences.selected);game.paused=mode!=='camera';lastHealth=lastHeroHealth=lastPhase=lastEnemy=null;
+      clearDamagePopups();restoreTroll();styleTroll(troll,game.level.trolls[0]);pendingHand=null;pendingInput=false;handTime=-Infinity;
+      solver?.reset();latest=null;toggleVideoPanel(false);updateCombatHUD(gameplayTime);
+    }
+    const menuBackground=next=>['start','normalTempo','hardTempo','music','worlds'].includes(next)?'start':game.world==='halloween'?'halloweenShop':'shop';
+    function showScreen(next){enterScreen(menuBackground(next),()=>applyScreen(next));}
+    function applyScreen(next){
+      clearDamagePopups();
+      armorVisuals?.sync(game.campaign.armor);
+      screen=next;canvas.dataset.menu='true';canvas.dataset.heroX=game.heroX;canvas.dataset.direction=game.direction;
+      setEnvironment(menuBackground(next));
+      resizeArena();const x=game.heroX-game.direction*1.2;
+      // Hide unavailable purchases and categories with no remaining affordable items.
+      const {campaign}=game;
+      const livingWarriors=campaign.livingWarriors;
+      const canMerge=warrior=>livingWarriors.some(other=>campaign.mergeLevel(warrior,other)!==null);
+      const available={
+        warriors:[...(game.campaign.coins>=WARRIOR_PRICE?[{id:'buy',icon:'warrior',price:WARRIOR_PRICE,detail:'Level 1 · 100 HP'}]:[]),
+          ...(livingWarriors.some(canMerge)?[{id:'merge',icon:'merge',detail:campaign.halloween?'Merge warriors\n4 + 4 → Yogi / 5 + 5 → Shadow Yogi':campaign.usesHardRules?'Merge warriors\nAdd levels · Max 4':'Merge warriors\nSame level → Next level'}]:[])],
+        medkit:medkitQuantities(game.campaign.coins,game.heroHealth,game.heroMaxHealth),
+        weapons:campaign.halloween?[]:Object.entries(WEAPONS).filter(([,item])=>item.price>0&&item.price<=game.campaign.coins).map(([id,item])=>({id,icon:id,price:item.price})),
+        armor:[...(!game.campaign.shield&&game.campaign.coins>=SHIELD.price?[{id:'shield',icon:'shield',price:SHIELD.price,detail:'Half damage on interception'}]:[]),...Object.keys(ARMOR).map(zone=>({zone,offer:game.campaign.armorOffer(zone)})).filter(({offer})=>offer&&offer.price<=game.campaign.coins).map(({zone,offer})=>({id:zone,icon:zone,tier:offer.tier,price:offer.price,detail:offer.tier===2?`−${offer.reduction}, then ÷2 ↑`:`−${offer.reduction} damage`}))]
+      };
+      if(next==='start'){
+        const choices=['start','hard','music'];
+        if(game.worldsUnlocked)choices.unshift('planet');
+        handMenu.show(choices.map(id=>({id,icon:id,text:id==='start'?'Normal':undefined})),x,id=>{
+          if(id==='music')showScreen('music');
+          else if(id==='planet'&&game.worldsUnlocked)showScreen('worlds');
+          else if(id==='start'||id==='hard')showScreen(id==='hard'?'hardTempo':'normalTempo');
+        });
+      }
+      else if(next==='normalTempo'||next==='hardTempo'){
+        const hard=next==='hardTempo';
+        handMenu.show([{id:'turns',icon:'start',text:'Turns'},{id:'speed',icon:'speed',detail:'Real time'},{id:'back',icon:'back'}],x,id=>{
+          if(id==='back')showScreen('start');
+          else if(id==='turns')startLevel(1,hard?'hard':'turns');
+          else if(id==='speed')startLevel(1,hard?'speed':'normal-speed');
+        });
+      }
+      else if(next==='worlds')handMenu.show([{id:'halloween',icon:'halloween'},{id:'back',icon:'back'}],x,id=>{
+        if(id==='back')showScreen('start');
+        else if(id==='halloween'&&game.worldsUnlocked)enterScreen('halloweenShop',()=>{
+          game.enterHalloween();
+          applyScreen('shop');
+        });
+      });
+      else if(next==='music')handMenu.show([...musicPreferences.choices(),{id:'back',icon:'back'}],x,id=>{
+        if(id!=='back')musicPreferences.select(id);
+        showScreen('start');
+      });
+      else if(next==='magic'&&campaign.halloween){
+        const relics=Object.entries(campaign.nextSpell?{}:MAGIC).map(([id,{name,cost,effect}])=>({
+          id,icon:id,magic:true,detail:name,cost,effect,disabled:campaign.orbs<cost
+        }));
+        const yogi=campaign.shadowUpgradeTarget;
+        if(yogi)relics.push({id:'shadowUpgrade',icon:'ruby',magic:true,detail:'Shadow Yogi',
+          effect:`Upgrade #${yogi.id} to level 6`,cost:SHADOW_YOGI_COST,disabled:campaign.orbs<SHADOW_YOGI_COST});
+        handMenu.show([...relics,{id:'back',icon:'back'}],x,id=>{
+          if(id==='back'||(id==='shadowUpgrade'?campaign.upgradeShadowYogi():campaign.buyMagic(id)))showScreen('shop');
+        });
+      }
+      else if(next==='shop')handMenu.show([...['medkit','weapons','armor','warriors'].filter(id=>available[id].length).map(id=>({id,icon:id})),
+        ...(campaign.halloween&&(!campaign.nextSpell||campaign.shadowUpgradeTarget)?[{id:'magic',icon:'magic',magic:true,detail:'Magic',effect:'One relic per level'}]:[]),
+        {id:'next',icon:'next'}],x,id=>id==='next'?startLevel(game.nextLevel.id):showScreen(id));
+      else if(next==='weapons')handMenu.show([...available.weapons,{id:'back',icon:'back'}],x,id=>{if(id==='back')showScreen('shop');else{buying=id;showScreen('quantity');}});
+      else if(next==='armor')handMenu.show([...available.armor,{id:'back',icon:'back'}],x,id=>{if(id==='back')showScreen('shop');else if((id==='shield'?game.campaign.buyShield():game.campaign.buyArmor(id,game.campaign.armorOffer(id)?.tier)))showScreen('armor');});
+      else if(next==='medkit'){
+        const choices=available.medkit.map(q=>({id:q.count,icon:'medkit',price:q.price,detail:`+${q.healing} HP`}));
+        handMenu.show([...choices,{id:'back',icon:'back'}],x,id=>{if(id==='back')showScreen('shop');else{game.heroHealth=game.campaign.buyMedkit(game.heroHealth,id);showScreen('medkit');}});
+      }
+      else if(next==='warriors'){
+        mergeTarget=null;warriorPage=0;
+        handMenu.show([...available.warriors,{id:'back',icon:'back'}],x,id=>{if(id==='back')showScreen('shop');else if(id==='merge')showScreen('merge');else if(game.campaign.buyWarrior())showScreen('warriors');});
+      }
+      else if(next==='merge'||next==='donor'){
+        // Keep the chosen warrior pinned while paging through valid partners.
+        const target=next==='donor'?livingWarriors.find(w=>w.id===mergeTarget):null;
+        const warriors=campaign.warriors.filter(w=>target?campaign.mergeLevel(target,w)!==null:canMerge(w));
+        const pageSize=target?2:3;
+        const page=target?partnerPage:warriorPage;
+        const visible=warriors.slice(page*pageSize,(page+1)*pageSize);
+        if(target)visible.unshift(target);
+        const rows=visible.map(w=>({id:w.id,icon:'warrior',level:w.level,
+          detail:`#${w.id} · Level ${w.level}\n${w.health} HP${w.primary?' · Main':''}${w.id===campaign.activeWarriorId?' · Active':''}`,highlighted:w===target}));
+        if(page>0)rows.push({id:'prev-page',icon:'page-prev'});
+        if((page+1)*pageSize<warriors.length)rows.push({id:'next-page',icon:'page-next'});
+        rows.push({id:'back',icon:'back'});
+        handMenu.show(rows,x,id=>{
+          if(next==='donor'&&(id==='back'||id===mergeTarget)){mergeTarget=null;showScreen('merge');}
+          else if(id==='back')showScreen('warriors');
+          else if(id==='prev-page'||id==='next-page'){
+            const change=id==='next-page'?1:-1;
+            if(target)partnerPage+=change;else warriorPage+=change;
+            showScreen(next);
+          }
+          else if(next==='merge'){mergeTarget=id;partnerPage=0;showScreen('donor');}
+          else if(game.campaign.mergeWarriors(mergeTarget,id)){lastHeroHealth=null;showScreen('warriors');}
+        });
+      }
+      else if(next==='quantity'){
+        const choices=quantities(game.campaign.coins,WEAPONS[buying].price).map(q=>({id:q.count,icon:buying,count:q.count,all:q.all,price:q.count*WEAPONS[buying].price,disabled:!q.affordable}));
+        handMenu.show([...choices,{id:'back',icon:'back'}],x,id=>{if(id==='back'){showScreen('weapons');return;}if(game.campaign.buy(buying,id))showScreen('weapons');});
+      }
+      let left=game.heroX-.85,right=game.heroX+.85;
+      for(const item of handMenu.items)for(const sprite of [item.sprite,item.priceSprite,item.frame].filter(Boolean)){left=Math.min(left,sprite.position.x-Math.abs(sprite.scale.x)/2);right=Math.max(right,sprite.position.x+Math.abs(sprite.scale.x)/2);}
+      canvas.menuBounds={left,right};resizeArena();
+    }
+    let troll,trollMixer,warriorTemplate,iceTemplate,rookieTemplate;const trollBones={};let queueKey='',warriorQueueKey='';const queuedTrolls=[],queuedWarriors=[];
+    function updateWarriorQueue(){
+      if(!warriorTemplate)return;
+      const waiting=game.campaign.livingWarriors.filter(w=>w.id!==game.campaign.activeWarriorId);
+      const key=waiting.map(w=>w.id+':'+w.level).join(',');
+      if(key!==warriorQueueKey){
+        for(const copy of queuedWarriors){copy.visible=false;scene.remove(copy);copy.userData.visuals.dispose();copy.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});}
+        queuedWarriors.length=0;warriorQueueKey=key;
+        for(const warrior of waiting.slice(0,4)){
+          const copy=cloneSkeleton(warriorTemplate);copy.userData.warriorId=warrior.id;copy.userData.visuals=new WarriorVisuals(copy,iceTemplate,rookieTemplate);copy.userData.visuals.sync(warrior.level);scene.add(copy);queuedWarriors.push(copy);
+        }
+      }
+      queuedWarriors.forEach((copy,i)=>{const slot=placement.reserves[i];copy.visible=!screen&&!game.terminal;
+        copy.position.set(-slot.x,slot.y,slot.z);copy.scale.set(slot.scale*game.direction,slot.scale,slot.scale);});
+    }
+    // Tier 2 has slate skin, dark cloth and bone-mounted rocky shoulder caps.
+    // Cosmetic armor never changes collision zones or grants damage reduction.
+    function styleTroll(root,tier){
+      if(root.userData.currentTier===tier)return;
+      root.userData.currentTier=tier;
+      root.traverse(o=>{
+        if(o.userData.trollTier){o.visible=o.userData.trollTier===tier;return;}
+        if(o.isSkinnedMesh)o.visible=tier<4||tier==='warden'||tier==='crowned';
+        if(o.name==='TrollLevel2Shoulder'){o.visible=tier===2;return;}
+        if(o.name==='TrollLevel3Armor'){o.visible=tier===3;return;}
+        if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material]){
+          if(!m.color)continue;
+          m.userData.trollBaseColor??=m.color.getHex();
+          m.color.setHex(m.userData.trollBaseColor);
+          if(tier==='crowned'){
+            const palette={skin:'#457799',shade:'#28395e',belt:'#67392b',cloth:'#392052'};
+            if(palette[m.name])m.color.set(palette[m.name]);
+          }
+          if(tier==='warden'){
+            const palette={skin:'#63967c',shade:'#344463',belt:'#44253b',cloth:'#582c79'};
+            if(palette[m.name])m.color.set(palette[m.name]);
+          }
+          if(tier===2&&m.name==='skin')m.color.set('#748d9b');
+          if(tier===2&&m.name==='cloth')m.color.set('#443b56');
+          if(tier===3&&m.name==='skin')m.color.set('#526b44');
+          if(tier===3&&m.name==='shade')m.color.set('#34482e');
+          if(tier===3&&m.name==='cloth')m.color.set('#63373a');
+          if(tier===3&&m.name==='belt')m.color.set('#30271d');
+        }
+      });
+    }
+    function addTrollShoulders(root){
+      const bones={};root.traverse(o=>{if(o.isBone)bones[o.userData.name??o.name]=o;});
+      for(const side of ['L','R']){
+        const cap=new THREE.Mesh(new THREE.IcosahedronGeometry(.32,0),new THREE.MeshStandardMaterial({color:'#59616b',roughness:.95,transparent:true}));
+        cap.name='TrollLevel2Shoulder';cap.position.set(0,.02,0);cap.scale.set(1.1,.7,1.15);cap.castShadow=true;cap.visible=false;bones['UpperArm.'+side].add(cap);
+        const armor=new THREE.Group();armor.name='TrollLevel3Armor';armor.visible=false;
+        const bark=new THREE.MeshStandardMaterial({color:'#483323',roughness:1,transparent:true});
+        const bone=new THREE.MeshStandardMaterial({color:'#d5c295',roughness:.9,transparent:true});
+        const plate=new THREE.Mesh(new THREE.IcosahedronGeometry(.43,1),bark);plate.scale.set(1.1,.75,1.15);plate.castShadow=true;armor.add(plate);
+        for(const x of [-.22,0,.22]){const spike=new THREE.Mesh(new THREE.ConeGeometry(.075,.32,6),bone);spike.position.set(x,.33,.03);spike.rotation.z=-x*1.4;spike.castShadow=true;armor.add(spike);}
+        bones['UpperArm.'+side].add(armor);
+      }
+    }
+    function updateQueue(){
+      if(!troll||!game.level)return;
+      const key=game.direction+':'+game.level.id+':'+game.level.trolls.join(',');
+      if(key!==queueKey){
+        for(const obj of queuedTrolls){scene.remove(obj);obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});}queuedTrolls.length=0;queueKey=key;
+        for(let i=1;i<game.level.trolls.length;i++){
+          const copy=cloneSkeleton(troll);copy.rotation.set(0,-.35*game.direction,0);
+          copy.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material]){m.opacity=.8;m.depthWrite=true;}}});copy.userData.enemyIndex=i;styleTroll(copy,game.level.trolls[i]);scene.add(copy);queuedTrolls.push(copy);
+        }
+      }
+      const waiting=queuedTrolls.filter(copy=>copy.userData.enemyIndex>game.enemyIndex);
+      for(const copy of queuedTrolls){
+        const order=waiting.indexOf(copy),slot=placement.reserves[order];
+        copy.visible=!screen&&Boolean(slot)&&!game.terminal;
+        if(slot){copy.position.set(slot.x,slot.y,slot.z);copy.scale.set(slot.scale*game.direction,slot.scale,slot.scale);}
+      }
+    }
+    function characterHitZones(bones,isTroll){
+      if(!bones?.Head)return [];
+      const point=(name,offset=new THREE.Vector3())=>bones[name].localToWorld(offset);
+      const zones=[];
+      const ellipse=(zone,name,rx,ry,offset)=>{
+        const center=point(name,offset),up=point(name,new THREE.Vector3(0,1,0)).sub(point(name));
+        zones.push({zone,x:center.x,y:center.y,rx,ry,angle:Math.atan2(up.y,up.x)-Math.PI/2});
+      };
+      ellipse('head','Head',isTroll ? .59 : .46,isTroll ? .49 : .505);
+      ellipse('torso','Spine',isTroll ? .54 : .47,isTroll ? .56 : .52,new THREE.Vector3(0,.31,0));
+      ellipse('torso','Hips',isTroll ? .44 : .40,.23,new THREE.Vector3(0,-.07,0));
+      ellipse('torso','Neck',.24,.16);
+      const segment=(zone,a,b,r)=>{
+        const start=point(a),end=point(b);
+        zones.push({zone,x:(start.x+end.x)/2,y:(start.y+end.y)/2,rx:r,ry:Math.hypot(end.x-start.x,end.y-start.y)/2+r*.55,angle:Math.atan2(end.y-start.y,end.x-start.x)-Math.PI/2});
+      };
+      for(const side of ['L','R']){
+        const armStart=zones.length;
+        segment('torso','UpperArm.'+side,'Forearm.'+side,isTroll ? .23 : .18);
+        segment('torso','Forearm.'+side,'Hand.'+side,isTroll ? .18 : .14);
+        ellipse('torso','Hand.'+side,isTroll ? .19 : .13,isTroll ? .22 : .15,new THREE.Vector3(0,-.08,0));
+        // The entire defensive arm, including the palm, shares shield reduction.
+        if(!isTroll&&side===game.shieldSide)for(const zone of zones.slice(armStart))zone.shielded=true;
+        segment('legs','UpperLeg.'+side,'LowerLeg.'+side,isTroll ? .23 : .20);
+        segment('legs','LowerLeg.'+side,'Foot.'+side,isTroll ? .18 : .15);
+        ellipse('legs','Foot.'+side,isTroll ? .25 : .23,isTroll ? .16 : .14,new THREE.Vector3(0,-.09,.15));
+      }
+      return zones;
+    }
+    function trollHitZones(){troll?.updateMatrixWorld(true);return characterHitZones(trollBones,true);}
+    function heroHitZones(){rig?.root.updateMatrixWorld(true);return characterHitZones(rig?.bones,false);}
+    function enemyGrip(){return trollBones['Hand.R']?.localToWorld(new THREE.Vector3(0,-.15,.24))??new THREE.Vector3(game.enemyX,2,0);}
+    function mudPickupPoint(){return new THREE.Vector3(game.enemyX+game.direction*1.1,2.25,.35);}
+    // Two-bone reach in the arena plane; blend from the baked clip so the same
+    // visible clod is reached for, held, wound up and then released.
+    function reachForMud(weight){
+      const upper=trollBones['UpperArm.R'],fore=trollBones['Forearm.R'],hand=trollBones['Hand.R'];
+      troll.updateMatrixWorld(true);
+      const shoulder=upper.getWorldPosition(new THREE.Vector3()),target=mudPickupPoint();target.y+=.12;target.z=shoulder.z;
+      const direction=target.clone().sub(shoulder),distance=Math.min(direction.length(),fore.position.length()+hand.position.length()-.001);direction.normalize();
+      const a=fore.position.length(),b=hand.position.length(),along=(a*a-b*b+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,a*a-along*along));
+      const perpendicular=new THREE.Vector3(-direction.y,direction.x,0).multiplyScalar(-game.direction);
+      const elbow=shoulder.clone().addScaledVector(direction,along).addScaledVector(perpendicular,height);
+      function aim(bone,offset,world){
+        const original=bone.quaternion.clone(),inverse=bone.parent.matrixWorld.clone().invert();
+        const q=new THREE.Quaternion().setFromUnitVectors(offset.clone().normalize(),world.transformDirection(inverse));
+        bone.quaternion.copy(original).slerp(q,weight);bone.updateMatrixWorld(true);
+      }
+      aim(upper,fore.position,elbow.clone().sub(shoulder));
+      aim(fore,hand.position,target.clone().sub(fore.getWorldPosition(new THREE.Vector3())));
+    }
+    function animateTroll(){
+      if(!troll)return;
+      styleTroll(troll,game.level?.trolls[game.enemyIndex]??1);
+      if(lastEnemy!==game.enemyIndex){lastEnemy=game.enemyIndex;restoreTroll();}
+      if(game.phase==='enemy-dying'||game.phase==='victory'){
+        const t=game.deathProgress;troll.rotation.x=-Math.PI*.48*(1-(1-t)**2);troll.position.y=-.12*t;
+        troll.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material]){m.opacity=1-t;m.depthWrite=t===0;}});
+        troll.visible=t<1;
+      }else{
+        trollMixer?.setTime(Math.min(4,game.enemyAnimationTime));
+        if(game.enemyPhase==='enemy-pickup')reachForMud(1-(1-Math.min(1,game.enemyPhaseElapsed/.7))**3);
+        else if(game.enemyPhase==='enemy-windup'&&game.enemyPhaseElapsed<.4)reachForMud(1-game.enemyPhaseElapsed/.4);
+      }
+    }
+    new GLTFLoader().load('./assets/characters/troll/troll_rigged.glb',gltf=>{
+      troll=gltf.scene;troll.position.x=game.enemyX;troll.rotation.y=-.35*game.direction;troll.scale.x=game.direction;scene.add(troll);
+      troll.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material])m.transparent=true;}if(o.isBone)trollBones[o.userData.name??o.name]=o;});
+      addTrollShoulders(troll);
+      addEliteTrolls(trollBones);
+      addPumpkinWarden(trollBones);
+      addPumpkinWarden(trollBones,'crowned');
+      trollMixer=new THREE.AnimationMixer(troll);
+      trollMixer.clipAction(gltf.animations.find(a=>a.name==='ThrowPractice')).play();
+      canvas.dataset.troll='ready';maybeStartGame();
+    },e=>characterProgress('Troll',e),e=>{canvas.dataset.troll='error';window.showGameError('Troll loading failed: '+e.message);});
+
+    let rig,solver,armorVisuals,warriorVisuals,ready=false,latest=null,latestTime=0,mode='off';
+    let stream=null,poseLandmarker=null,loadedModel=null,loading=false,lastFrame=-1,lastDetect=0;
+    const wakeLock=new ScreenWakeLock();
+    const clock=new THREE.Clock();
+    const MODEL_URL='./assets/characters/rookie/rookie_rigged.glb';
+    Promise.all([new GLTFLoader().loadAsync(MODEL_URL,e=>characterProgress('Hero',e)),new GLTFLoader().loadAsync('./assets/characters/ice-warrior/ice_warrior_rigged.glb',e=>characterProgress('Ice warrior',e)),new GLTFLoader().loadAsync('./assets/characters/villager/villager_rigged.glb',e=>characterProgress('Villager',e))]).then(([gltf,ice,villager])=>{
+      iceTemplate=ice.scene;rookieTemplate=villager.scene;
+      gltf.scene.position.x=game.heroX;scene.add(gltf.scene);
+      gltf.scene.traverse(obj=>{
+        if(obj.isSkinnedMesh||obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}
+      });
+      warriorTemplate=cloneSkeleton(gltf.scene);
+      rig=new RookieRetargeter(gltf.scene);warriorVisuals=new WarriorVisuals(gltf.scene,iceTemplate,rookieTemplate);armorVisuals=new ArmorVisuals(rig);armorVisuals.sync(game.campaign.armor);
+      shieldVisuals=new ShieldVisuals(rig,game.shieldSide,scene);
+      solver=new PoseReconstructor(rig.lengths,{trackLegs:false});
+      // Keep bind-pose anchors independent of the last animated throw.
+      for(const side of ['L','R']){
+        shoulderOffsets[side]=rig.bones['UpperArm.'+side].getWorldPosition(new THREE.Vector3()).sub(rig.root.position);
+      }
+      handAnchor.copy(shoulderOffsets[game.throwingSide]).add(rig.root.position);
+      ready=true;canvas.dataset.rookie='ready';maybeStartGame();startCamera();
+    }).catch(e=>window.showGameError('GLB loading failed: '+e.message));
+
+    function characterProgress(name,event){
+      // Character requests overlap with camera setup; do not overwrite its stage.
+      if(loading||mode==='camera')return;
+      const percent=event.lengthComputable&&event.total>0?` · ${Math.min(100,Math.floor(event.loaded/event.total*100))}%`:'';
+      window.setLoadingStage(`Loading ${name.toLowerCase()}${percent}`);
+    }
+    function setStatus(s){$('status').textContent=s;}
+    function updateCharacter(dt,now){
+      if(ready)rig.update(now-latestTime<450?latest:null,dt,now);
+    }
+    function usePose(landmarks,world,width,height,now){
+      if(!ready)return;
+      landmarks=upperBodyLandmarks(landmarks);world=upperBodyLandmarks(world);
+      const result=solver.solve(landmarks,width,height,$('depth').checked?world:null);
+      latest=result;
+      latestTime=now;
+      // Independent XY adapter: no reconstructed depth or rendered bone positions enter gestures.
+      let hand=null;
+      const [shoulder,wrist]=game.throwingSide==='L'?[11,15]:[12,16];
+      const missing=missingArmPoints(landmarks,game.throwingSide,(points,i)=>solver.valid(points,i));
+      cameraRecovery.observe(missing,now);
+      if(result&&!missing.length){
+
+        const aspect=width/height;
+        const shoulderWidth=Math.hypot((landmarks[11].x-landmarks[12].x)*aspect,landmarks[11].y-landmarks[12].y);
+        const scale=rig.lengths.shoulderWidth/Math.max(.08,shoulderWidth);
+        const x=-(landmarks[wrist].x-landmarks[shoulder].x)*aspect*scale;
+        const y=-(landmarks[wrist].y-landmarks[shoulder].y)*scale;
+        hand={x:handAnchor.x+x,y:handAnchor.y+y};
+      }
+      pendingHand=hand;pendingInput=true;
+      if(hand)handTime=now;
+      if(recorder.capture(now,{source:mode,width,height,landmarks,worldLandmarks:world,handXY:hand,
+          state:practice.state,rock:{...practice.position},grip:{x:grip.x,y:grip.y,z:grip.z}}))saveRecording();
+      if(recorder.active)$('record').textContent=`Stop & download (${recorder.frames.length})`;
+      if(result){$('details').textContent=`2D → 3D scale: ${result.scale.toFixed(2)} human-metres/image-height (${result.scaleSource})\n`+
+        `Depth prior: ${world && $('depth').checked?'MediaPipe world Z':'temporal + anatomical defaults'}\n`+
+        `Upper arms: ${result.arms.L.upper?'L ✓':'L —'} / ${result.arms.R.upper?'R ✓':'R —'}\n`+
+        `Arm limits: ${['L','R'].filter(s=>result.arms[s].constrained||rig.constraintStatus[s].length).join(', ')||'within range'}`;}
+      else $('details').textContent='No usable pose · keep both shoulders visible';
+    }
+    const connectionPairs=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
+    function paintLandmarks(landmarks,width,height){
+      overlay.width=width;overlay.height=height;
+      if(!$('showOverlay').checked||!landmarks)return;
+      ctx.clearRect(0,0,width,height);ctx.lineWidth=Math.max(2,width/250);ctx.strokeStyle='#7cfbd5';ctx.fillStyle='#fff7bd';
+      for(const [a,b] of connectionPairs){const p=landmarks[a],q=landmarks[b];
+        if(!p||!q||(p.visibility??1)<.45||(q.visibility??1)<.45)continue;
+        ctx.beginPath();ctx.moveTo(p.x*width,p.y*height);ctx.lineTo(q.x*width,q.y*height);ctx.stroke();}
+      for(const i of [11,12,13,14,15,16,23,24]){const p=landmarks[i];
+        if(!p||(p.visibility??1)<.45)continue;
+        ctx.beginPath();ctx.arc(p.x*width,p.y*height,Math.max(3,width/150),0,2*Math.PI);ctx.fill();}
+    }
+    async function startCamera(){
+      if(!ready||loading||stream)return;
+      window.setLoadingStage('Waiting for camera permission…');
+      loading=true;$('start').disabled=true;$('poseModel').disabled=true;setStatus('Loading pose model and requesting camera permission...');
+      try{
+        if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires a secure context (localhost or HTTPS).');
+        $('cameraHint').textContent='Allow camera access to start tracking';
+        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});
+        video.srcObject=stream;await video.play();
+        $('cameraHint').textContent='Loading pose model…';
+        // The remote WASM and .task model are downloaded once and run on this device.
+        const selectedModel=$('poseModel').value;
+        if(!poseLandmarker||loadedModel!==selectedModel){
+          poseLandmarker?.close();poseLandmarker=null;loadedModel=null;
+          window.setLoadingStage('Loading motion-tracking library…');
+          const {PoseLandmarker,FilesetResolver}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs');
+          window.setLoadingStage('Loading motion-tracking runtime…');
+          const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm');
+          window.setLoadingStage(`Loading ${selectedModel} pose model…`);
+          poseLandmarker=await PoseLandmarker.createFromOptions(vision,{
+            baseOptions:{modelAssetPath:`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${selectedModel}/float16/1/pose_landmarker_${selectedModel}.task`,delegate:'GPU'},
+            runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5
+          });
+          loadedModel=selectedModel;
+        }
+        if(mode!=='camera')solver.reset();
+        game.resetInput();game.paused=false;handTime=-Infinity;pendingInput=false;mode='camera';lastFrame=-1;lastDetect=0;latest=null;
+        cameraRecovery.start(performance.now());
+        $('cameraHint').classList.add('hidden');$('stop').disabled=false;
+        window.setLoadingStage('Preparing game…');
+        setStatus('Camera active · move your arms');
+      }catch(e){
+        if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+        video.srcObject=null;mode='off';game.paused=true;
+        cameraRecovery.stop();
+        $('cameraHint').classList.remove('hidden');$('cameraHint').textContent='Camera unavailable. Use Start camera to retry.';
+        window.setLoadingStage('Open Camera and choose Start camera to retry. '+(e?.message??String(e)),'Camera unavailable');
+        setStatus('Camera error: '+(e?.message??String(e)));
+        console.error(e);
+      }finally{loading=false;$('start').disabled=Boolean(stream);$('poseModel').disabled=false;}
+    }
+    function stopCamera(){
+      wakeLock.setActive(false);
+      cameraRecovery.stop();
+      if(recorder.active)saveRecording();
+      stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;
+      $('start').disabled=!ready;$('stop').disabled=true;
+      $('cameraHint').classList.remove('hidden');$('cameraHint').textContent='Camera stopped';
+      game.resetInput();game.paused=true;handTime=-Infinity;pickupRing.visible=false;pendingHand=null;pendingInput=false;latest=null;lastFrame=-1;
+      overlay.width=0;overlay.height=0;
+      mode='off';solver?.reset();setStatus('Camera stopped');
+    }
+    $('start').addEventListener('click',startCamera);
+    $('stop').addEventListener('click',stopCamera);
+    $('poseModel').addEventListener('change',()=>{stopCamera();startCamera();});
+    window.addEventListener('pagehide',()=>stream?.getTracks().forEach(track=>track.stop()));
+    function frame(){
+      requestAnimationFrame(frame);
+      wakeLock.setActive(mode==='camera'&&Boolean(stream)&&!game.terminal);
+      transitions.beforeFrame();
+      const dt=transitions.busy?0:Math.min(clock.getDelta(),.06),now=performance.now();
+      if(transitions.busy)clock.getDelta();
+      if(ready&&!game.terminal){
+        if(mode==='camera'&&stream&&poseLandmarker&&video.readyState>=2){
+          if(video.currentTime!==lastFrame && now-lastDetect>55){
+            lastFrame=video.currentTime;lastDetect=now;
+            try{
+              const detected=poseLandmarker.detectForVideo(video,now);
+              const points=detected.landmarks?.[0]??null;
+              usePose(points,detected.worldLandmarks?.[0]??null,video.videoWidth,video.videoHeight,now);
+              tracePose(now,points);
+              paintLandmarks(points,video.videoWidth,video.videoHeight);
+              setStatus(points?'Camera active · pose tracked':'Camera active · no visible pose (holding / resetting)');
+            }catch(e){setStatus('Tracking error: '+e.message);console.error(e);stopCamera();}
+          }
+        }
+      }
+      if(mode==='camera'&&!game.terminal)cameraRecovery.update(now);else cameraRecovery.stop();
+      const previouslyBlocked=gameplayBlocked,blocked=syncGameplayPause(),stepDt=blocked?0:dt;
+      // Presentation uses the same paused clock as gestures and physics, so
+      // neither animation nor a pending timer catches up after recovery.
+      if(!blocked&&!previouslyBlocked)gameplayTime+=Math.max(0,now-gameplayFrameTime);
+      gameplayFrameTime=now;
+      if(!blocked&&ready&&!game.terminal&&game.phase!=='enemy-dying')updateCharacter(dt,now);
+      if(!blocked)animateTroll();
+      if(game.campaign.yogi)warriorVisuals?.yogi?.pose(true,gameplayTime/1000);
+      if(!game.terminal){
+        updatePractice(gameplayTime,!blocked);game.step(switchPanel.open?0:stepDt,gameplayTime,{trollZones:trollHitZones(),heroZones:heroHitZones(),shieldZone,enemyGrip});
+      }
+      if(!blocked)animateTroll();
+      const enemyWeapon=game.mud.active?game.mud.weapon??game.enemyWeapon:game.enemyWeapon;
+      for(const name in enemyModels)enemyModels[name].visible=name===enemyWeapon;
+      mudMesh.visible=!screen&&(game.mud.active||(!['menu','enemy-dying','victory','defeat','enemy-recovery'].includes(game.enemyPhase)&&!['enemy-dying','victory','defeat','hero-dying'].includes(game.phase)));
+      if(game.mud.active){mudMesh.position.set(game.mud.position.x,game.mud.position.y,.12);if(enemyWeapon==='branch')mudMesh.rotation.z=Math.atan2(game.mud.velocity.y,game.mud.velocity.x);else mudMesh.rotation.z+=stepDt*(enemyWeapon==='shuriken'?16:5);}
+      else if(game.enemyPhase==='enemy-windup'){mudMesh.position.copy(enemyGrip());mudMesh.rotation.set(0,0,enemyWeapon==='branch'&&game.direction===1?Math.PI:0);}
+      else if(game.enemyPhase==='enemy-pickup'){
+        const t=Math.max(0,(game.enemyPhaseElapsed/.7-.75)/.25);
+        mudMesh.position.copy(mudPickupPoint()).lerp(enemyGrip(),Math.min(1,t));mudMesh.rotation.set(0,0,enemyWeapon==='branch'&&game.direction===1?Math.PI:0);
+      }else{mudMesh.position.copy(mudPickupPoint());mudMesh.rotation.set(0,0,enemyWeapon==='branch'&&game.direction===1?Math.PI:0);}
+      updatePractice(gameplayTime,false);updateThrowBand(gameplayTime);updateCombatHUD(gameplayTime);shieldVisuals?.update(gameplayTime,game.campaign.shield&&!game.terminal);updateDamagePopups(gameplayTime);handMenu.update(gameplayTime);renderer.render(scene,camera);transitions.afterFrame();
+      $('debugStart').disabled=!ready||!troll||transitions.busy||document.body.dataset.loading==='true';
+      if(document.body.dataset.loading==='true'&&ready&&troll&&mode==='camera'&&!loading&&!transitions.busy&&!window.loadingFailed&&(!screen||handMenu.items.length))window.finishLoading();
+    }
+    frame();
+    window.addEventListener('resize',resizeArena);
+  </script>
+</body>
+</html>

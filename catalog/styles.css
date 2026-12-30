@@ -1,0 +1,235 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #211b32;
+  background: #f8f6fd;
+  --muted: #5b536d;
+  --accent: #6439bc;
+  --line: #e4dcef;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.shell {
+  width: min(70rem, calc(100% - 2 * clamp(1rem, 5vw, 3rem)));
+  margin-inline: auto;
+}
+
+.masthead {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.25rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.brand-mark {
+  position: relative;
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: .62rem;
+  background: var(--accent);
+}
+
+.brand-mark::before {
+  content: "";
+  width: .97rem;
+  height: .72rem;
+  border: 1.5px solid #fff;
+  border-radius: .2rem;
+}
+
+.brand-mark::after {
+  position: absolute;
+  content: "";
+  width: .31rem;
+  aspect-ratio: 1;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+}
+
+.secondary-link {
+  color: var(--accent);
+  font-weight: 650;
+  text-underline-offset: .22em;
+}
+
+main.shell { padding-bottom: 2.5rem; }
+
+.intro {
+  padding-block: clamp(2.25rem, 6vw, 4.25rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(2.65rem, 7vw, 5.25rem);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -.065em;
+}
+
+.intro em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.intro p {
+  margin: .9rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.5;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: clamp(.9rem, 2vw, 1.4rem);
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 3px 12px #3220520b;
+  text-decoration: none;
+  transition: border-color .18s ease, box-shadow .18s ease, translate .18s ease;
+}
+
+.game:hover,
+.game:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px #45268526;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .game:hover { translate: 0 -3px; }
+}
+
+.game img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: #e8dff6;
+}
+
+.game-copy {
+  display: grid;
+  gap: .28rem;
+  padding: .85rem 1rem 1rem;
+}
+
+.game-copy strong {
+  font-size: 1.2rem;
+  letter-spacing: -.025em;
+}
+
+.game-copy > span,
+.resources p {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.discovery {
+  margin-top: clamp(2.6rem, 6vw, 4.5rem);
+  scroll-margin-top: 1rem;
+}
+
+.discovery h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.55rem, 4vw, 2.15rem);
+  letter-spacing: -.045em;
+}
+
+.disclosure {
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: #fff;
+}
+
+.disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: inherit;
+  cursor: pointer;
+  font-weight: 750;
+  list-style: none;
+}
+
+.disclosure summary::-webkit-details-marker { display: none; }
+
+.disclosure summary::after {
+  content: "";
+  flex: none;
+  width: .55rem;
+  height: .55rem;
+  margin-inline-end: .15rem;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  rotate: 45deg;
+}
+
+.disclosure[open] > summary::after { rotate: 225deg; }
+.disclosure summary:hover { background: #f3edfc; }
+
+.disclosure-body {
+  padding: 0 clamp(.85rem, 3vw, 1.2rem) 1.2rem;
+}
+
+.disclosure-body h3 {
+  margin: 1.2rem 0 .65rem;
+  font-size: 1rem;
+}
+
+.resources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resources li {
+  border-radius: .6rem;
+  padding: .8rem;
+  background: #f8f6fd;
+}
+
+.resources a {
+  color: var(--accent);
+  font-weight: 700;
+  text-underline-offset: .15em;
+}
+
+.resources p { margin: .25rem 0 0; }
+.disclosure .disclosure { margin-top: 1.2rem; }

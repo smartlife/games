@@ -1,0 +1,270 @@
+{
+  "launch": [
+    {
+      "x": 371,
+      "y": 1068
+    }
+  ],
+  "fans": [
+    {
+      "side": "right",
+      "x": 359,
+      "y": 1143
+    },
+    {
+      "side": "left",
+      "x": 54,
+      "y": 918,
+      "shelf": 18
+    },
+    {
+      "side": "right",
+      "x": 337,
+      "y": 771,
+      "shelf": 382
+    },
+    {
+      "side": "left",
+      "x": 87,
+      "y": 482,
+      "shelf": 18
+    }
+  ],
+  "route": [
+    {
+      "value": 5,
+      "x": 200,
+      "y": 1409
+    },
+    {
+      "value": 30,
+      "x": 125,
+      "y": 1176
+    },
+    {
+      "value": 150,
+      "x": 260,
+      "y": 1012
+    },
+    {
+      "value": 500,
+      "x": 125,
+      "y": 876
+    },
+    {
+      "value": 2500,
+      "x": 283,
+      "y": 673
+    },
+    {
+      "value": 10000,
+      "x": 183,
+      "y": 385
+    },
+    {
+      "value": 50000,
+      "x": 241,
+      "y": 88
+    }
+  ],
+  "bumpers": [
+    {
+      "value": 1,
+      "radius": 15,
+      "amplitude": 0,
+      "x": 202,
+      "y": 1291,
+      "color": "#36eaff"
+    },
+    {
+      "value": 30,
+      "radius": 20,
+      "amplitude": 0,
+      "x": 255,
+      "y": 1196,
+      "color": "#36eaff"
+    },
+    {
+      "value": 60,
+      "radius": 20,
+      "amplitude": 0,
+      "x": 298,
+      "y": 906,
+      "color": "#36eaff"
+    },
+    {
+      "value": 15,
+      "radius": 24,
+      "amplitude": 0,
+      "x": 109,
+      "y": 1251,
+      "color": "#36eaff"
+    },
+    {
+      "value": 40,
+      "radius": 23,
+      "amplitude": 0,
+      "x": 161,
+      "y": 1076,
+      "color": "#36eaff"
+    },
+    {
+      "value": 90,
+      "radius": 26,
+      "amplitude": 0,
+      "x": 132,
+      "y": 744,
+      "color": "#36eaff"
+    },
+    {
+      "value": 150,
+      "radius": 25,
+      "amplitude": 0,
+      "x": 315,
+      "y": 466,
+      "color": "#36eaff"
+    },
+    {
+      "value": 500,
+      "radius": 35,
+      "amplitude": 0,
+      "x": 200,
+      "y": 158,
+      "color": "#f9ef43"
+    },
+    {
+      "value": 200,
+      "radius": 30,
+      "amplitude": 57,
+      "x": 119,
+      "y": 263,
+      "phase": 0,
+      "color": "#36eaff"
+    },
+    {
+      "value": 200,
+      "radius": 30,
+      "amplitude": 49,
+      "x": 270,
+      "y": 313,
+      "phase": 3.141592653589793,
+      "color": "#36eaff"
+    }
+  ],
+  "targets": [
+    {
+      "value": 45,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 104,
+      "y": 1117
+    },
+    {
+      "value": 45,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 293,
+      "y": 1107
+    },
+    {
+      "value": 100,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 129,
+      "y": 948
+    },
+    {
+      "value": 120,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 289,
+      "y": 825
+    },
+    {
+      "value": 200,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 104,
+      "y": 650
+    },
+    {
+      "value": 225,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 295,
+      "y": 573
+    },
+    {
+      "value": 300,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 111,
+      "y": 125
+    },
+    {
+      "value": 400,
+      "kind": "plate",
+      "halfWidth": 19,
+      "halfHeight": 12,
+      "cooldown": 6,
+      "x": 289,
+      "y": 125
+    }
+  ],
+  "flippers": [
+    {
+      "side": "left",
+      "rest": 0.49,
+      "raised": -0.46,
+      "length": 49,
+      "x": 124,
+      "y": 1478
+    },
+    {
+      "side": "right",
+      "rest": 2.651592653589793,
+      "raised": 3.601592653589793,
+      "length": 49,
+      "x": 276,
+      "y": 1478
+    },
+    {
+      "side": "left",
+      "rest": 0.52,
+      "raised": -0.55,
+      "length": 56,
+      "x": 19,
+      "y": 1062
+    },
+    {
+      "side": "right",
+      "rest": 2.621592653589793,
+      "raised": 3.691592653589793,
+      "length": 56,
+      "x": 371,
+      "y": 1239
+    }
+  ],
+  "spinners": [
+    {
+      "angle": -1.5707963267948966,
+      "radius": 49,
+      "x": 202,
+      "y": 611
+    }
+  ]
+}

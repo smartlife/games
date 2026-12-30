@@ -1,0 +1,37 @@
+{
+  "name": "Cape Aurora",
+  "shoulder": 1.25,
+  "points": [
+    [0, 7, 0, 15], [0, 7, 85, 15], [18, 8, 156, 14],
+    [86, 12, 235, 12], [104, 17, 320, 12], [73, 24, 390, 11],
+    [-30, 34, 458, 11], [-61, 37, 522, 10], [-30, 35, 580, 10],
+    [76, 24, 652, 12], [100, 20, 724, 14], [64, 15, 780, 15],
+    [-16, 10, 823, 16], [-80, 9, 900, 15], [-125, 8, 1030, 13],
+    [-202, 8, 1100, 11], [-268, 10, 1116, 11], [-320, 13, 1153, 10],
+    [-311, 17, 1220, 11], [-217, 19, 1304, 13], [-169, 14, 1398, 14],
+    [-166, 9, 1490, 15], [-203, 6, 1572, 15], [-251, 6, 1670, 16]
+  ],
+  "objects": [
+    {"kind":"palm","from":0,"to":260,"spacing":19,"side":-1,"offset":2},
+    {"kind":"palm","from":6,"to":255,"spacing":14,"side":1,"offset":2},
+    {"kind":"villa","from":20,"to":240,"spacing":24,"side":1,"offset":13},
+    {"kind":"lighthouse","from":135,"side":-1,"offset":32},
+    {"kind":"yacht","from":68,"side":-1,"offset":49},
+    {"kind":"yacht","from":216,"side":-1,"offset":79},
+    {"kind":"rock","from":255,"to":890,"spacing":12,"side":1,"offset":10},
+    {"kind":"pine","from":260,"to":870,"spacing":9,"side":1,"offset":3},
+    {"kind":"pine","from":370,"to":660,"spacing":16,"side":-1,"offset":2},
+    {"kind":"villa","from":870,"to":1040,"spacing":19,"side":1,"offset":10},
+    {"kind":"palm","from":879,"to":1030,"spacing":15,"side":-1,"offset":2},
+    {"kind":"bridge","from":1060,"to":1290,"spacing":46,"side":1,"offset":1},
+    {"kind":"yacht","from":1160,"side":-1,"offset":79},
+    {"kind":"yacht","from":1200,"side":1,"offset":55},
+    {"kind":"rock","from":1330,"to":1780,"spacing":15,"side":1,"offset":12},
+    {"kind":"pine","from":1340,"to":1630,"spacing":10,"side":1,"offset":3},
+    {"kind":"pine","from":1370,"to":1540,"spacing":16,"side":-1,"offset":2},
+    {"kind":"palm","from":1650,"to":2130,"spacing":16,"side":-1,"offset":2},
+    {"kind":"villa","from":1780,"to":2130,"spacing":21,"side":1,"offset":12},
+    {"kind":"palm","from":1750,"to":2130,"spacing":15,"side":1,"offset":2},
+    {"kind":"lighthouse","from":2100,"side":-1,"offset":24}
+  ]
+}

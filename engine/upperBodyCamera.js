@@ -144,8 +144,12 @@ export function setupCamera({
     await releaseCameraStream(previous);
   }
 
+  let closed = false;
   window.addEventListener('pagehide', () => { void stop(); });
-  window.addEventListener('pageshow', event => { if (event.persisted) void start(); });
+  window.addEventListener('pageshow', event => { if (event.persisted && !closed) void start(); });
   void start();
-  return { retry: start, switchModel };
+  return { retry: start, switchModel, stop() {
+    closed = true;
+    return stop();
+  } };
 }

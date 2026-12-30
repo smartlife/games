@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinball Level Editor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <a href="../">Pinball</a>
+    <h1>Level editor</h1>
+  </header>
+  <main>
+    <aside aria-label="Level tools">
+      <div class="actions">
+        <button id="reset" type="button">Load site level</button>
+        <button id="import" type="button">Import JSON</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="export" type="button">Download JSON</button>
+        <button id="play" type="button">Play draft</button>
+      </div>
+      <p id="status" role="status">Loading level…</p>
+      <section id="export-panel" hidden aria-label="Export level JSON">
+        <div class="actions">
+          <a id="save-file" download="level.json">Save JSON file</a>
+          <button id="copy" type="button">Copy JSON</button>
+        </div>
+        <label>Level JSON <textarea id="json-text" rows="6" readonly spellcheck="false"></textarea></label>
+      </section>
+      <div class="row">
+        <label>New element <select id="type"></select></label>
+        <button id="add" type="button">Add</button>
+      </div>
+      <label>Elements <select id="items"></select></label>
+      <div id="fields"></div>
+      <div class="actions">
+        <button id="earlier" type="button" hidden>Earlier in route</button>
+        <button id="later" type="button" hidden>Later in route</button>
+        <button id="remove" type="button" hidden>Delete element</button>
+      </div>
+    </aside>
+    <section id="viewport" aria-label="Table layout. Select or drag an element.">
+      <canvas id="table" aria-label="Pinball table layout"></canvas>
+    </section>
+  </main>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>
