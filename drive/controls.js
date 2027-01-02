@@ -1,5 +1,5 @@
-import { readBody } from '../../engine/upperBody.js';
-import { lineTilt, wheelInput } from '../../engine/steering.js';
+import { readBody } from '../engine/upperBody.js';
+import { lineTilt, wheelInput } from '../engine/steering.js';
 import { clamp } from './course.js';
 
 const hips=['left_hip','right_hip'];

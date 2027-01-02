@@ -1,11 +1,11 @@
-import { createTrackingGrace } from '../../engine/trackingGrace.js';
-import { createLandmarkMotion } from "../../engine/landmarkMotion.js";
+import { createTrackingGrace } from '../engine/trackingGrace.js';
+import { createLandmarkMotion } from "../engine/landmarkMotion.js";
 import { LEVELS } from "./shore.js";
 import { createWaterSound } from './water.js';
-import { createPoseTrace } from '../../engine/poseTrace.js';
+import { createPoseTrace } from '../engine/poseTrace.js';
 import { drawRowerGuide } from './guide.js';
-import { setupCamera } from '../../engine/upperBodyCamera.js';
-import { CONTROL_POINTS, readBody } from '../../engine/upperBody.js';
+import { setupCamera } from '../engine/upperBodyCamera.js';
+import { CONTROL_POINTS, readBody } from '../engine/upperBody.js';
 import { createPond, Oars, StartStroke, stepPond } from './rowing.js';
 import { createRenderer, drawProgressCord } from './render.js';
 

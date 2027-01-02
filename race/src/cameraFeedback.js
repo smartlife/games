@@ -1,4 +1,4 @@
-import { tracePlayerOutline } from '../../../engine/framing.js';
+import { tracePlayerOutline } from '../../engine/framing.js';
 import { drawWristBrakeLights } from './wristBrakeLights.js';
 import { drawSteeringWheel, wheelSteering } from './steeringWheel.js';
 import { KEYPOINT_RADIUS_FRACTION, BRAKE_ONSET_SPAN_MULTIPLIER } from './config.js';

@@ -1,5 +1,5 @@
-import { setupCamera } from '../../engine/upperBodyCamera.js';
-import { createPoseTrace } from '../../engine/poseTrace.js';
+import { setupCamera } from '../engine/upperBodyCamera.js';
+import { createPoseTrace } from '../engine/poseTrace.js';
 import { CONTROL_POINTS, tracker, ChoiceHold } from './controls.js';
 import { loadCourse } from './course.js';
 import { createRace, step, STEP, position } from './race.js';

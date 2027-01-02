@@ -1,7 +1,7 @@
-import { createPoseTrace } from '../../engine/poseTrace.js';
+import { createPoseTrace } from '../engine/poseTrace.js';
 import { makeShell } from './shell.js';
-import { drawUpperBodyGuide } from '../../engine/framing.js';
-import { setupHandCamera } from '../../engine/handCamera.js';
+import { drawUpperBodyGuide } from '../engine/framing.js';
+import { setupHandCamera } from '../engine/handCamera.js';
 import { readFingers } from './fingers.js';
 import { songs } from './songs.js';
 import { pads, hitWindow, strike, strikeSettings, padAt } from './game.js';

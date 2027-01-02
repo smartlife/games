@@ -1,4 +1,4 @@
-import { attachCamera, getCameraStream } from '../../../engine/camera.js';
+import { attachCamera, getCameraStream } from '../../engine/camera.js';
 import { createPoseDetector, poseDetector } from './poseDetector.js';
 import { sounds } from './fruitAudio.js';
 import { USE_STUB, MIN_KP_SCORE, SLICE_MAX_SAMPLE_GAP, debug } from './config.js';

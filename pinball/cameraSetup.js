@@ -1,5 +1,5 @@
-import { attachCamera, getCameraStream, releaseCameraStream } from '../../engine/camera.js';
-import { createMoveNetDetector, estimatePose, loadPoseLibrary } from '../../engine/pose.js';
+import { attachCamera, getCameraStream, releaseCameraStream } from '../engine/camera.js';
+import { createMoveNetDetector, estimatePose, loadPoseLibrary } from '../engine/pose.js';
 import { readBody } from './gestures.js';
 import { PoseContinuity } from './poseContinuity.js';
 

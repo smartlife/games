@@ -1,10 +1,10 @@
-import { setupCamera } from '../../engine/upperBodyCamera.js';
+import { setupCamera } from '../engine/upperBodyCamera.js';
 import { titles } from './art.js';
 const CONTROL_POINTS = ['left_wrist','right_wrist'];
 
 let zoneTime = 0;
-import { drawUpperBodyGuide } from '../../engine/framing.js';
-import { createPoseTrace } from '../../engine/poseTrace.js';
+import { drawUpperBodyGuide } from '../engine/framing.js';
+import { createPoseTrace } from '../engine/poseTrace.js';
 import { painting, stamp } from './paint.js';
 
 const find = selector => document.querySelector(selector);
@@ -87,7 +87,7 @@ function control(old, time) {
     if (hold?.id !== hit.id || hold.i !== i) hold = {id:hit.id,i,start:time};
     if (time-hold.start >= 650 && !hold.done) {
       hold.done = true;
-      if (hit.id === 9) location.assign('../../');
+      if (hit.id === 9) location.assign('../');
       else if (hit.id === 8) {
         index = (index+1)%titles.length;
         page = painting(index,innerWidth/innerHeight);

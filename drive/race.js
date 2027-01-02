@@ -1,4 +1,4 @@
-import { SteeringSlew } from '../../engine/steering.js';
+import { SteeringSlew } from '../engine/steering.js';
 import { clamp } from './course.js';
 
 export const STEP = 1 / 120;

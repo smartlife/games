@@ -1,5 +1,5 @@
 import { TableSound, fanLevels } from './sound.js';
-import { drawUpperBodyGuide } from '../../engine/framing.js';
+import { drawUpperBodyGuide } from '../engine/framing.js';
 import { setupCamera } from './cameraSetup.js';
 import { CONTROL_POINTS, EYE_POINTS, PinballGestures } from './gestures.js';
 import { levelFromHash, loadDefaultLevel, loadDraft } from './level.js';

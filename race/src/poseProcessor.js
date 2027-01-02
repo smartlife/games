@@ -1,9 +1,9 @@
-import { attachCamera, getCameraStream } from '../../../engine/camera.js';
-import { createMoveNetDetector, estimatePose } from '../../../engine/pose.js';
+import { attachCamera, getCameraStream } from '../../engine/camera.js';
+import { createMoveNetDetector, estimatePose } from '../../engine/pose.js';
 import { performanceMonitor } from './performanceMonitor.js';
 import { CONTROL_KEYPOINT_NAMES, drawControlPoints } from './cameraFeedback.js';
 import DrivingInstrument from './drivingInstrument.js';
-import { lineTilt, wheelInput, SteeringSlew } from '../../../engine/steering.js';
+import { lineTilt, wheelInput, SteeringSlew } from '../../engine/steering.js';
 import { KneeThrottle } from './kneeThrottle.js';
 import { PedalArbitration } from './pedalArbitration.js';
 import { ShoulderWidthReference } from './shoulderWidthReference.js';
